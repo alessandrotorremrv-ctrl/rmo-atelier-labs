@@ -43,7 +43,7 @@ function eroe(){if(U.rep)return;const t=TUTTO[EROI[U.ero]],d=t.f();$('#enome').t
 
 // ---- miniature 3D, una alla volta quando sono visibili ----
 const mk={},coda=[];let gira_=false;
-const chiaveM=(d,man)=>'m'+[...JSON.stringify([d.spec.t,d.spec.v,d.spec.f,d.spec.z,d.spec.p,d.spec.base,d.spec.pt,d.spec.pezzi,d.spec.items,d.spec.mod,d.spec.segni,d.spec.det,d.spec.aree,d.spec.solo,d.spec.trac,d.tipo==='gioiello'?{...d.spec,sch:0}:0,d.spec.m,man])].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
+const chiaveM=(d,man)=>'m'+[...JSON.stringify([d.spec.t,d.spec.v,d.spec.f,d.spec.z,d.spec.p,d.spec.base,d.spec.pt,d.spec.pezzi,d.spec.items,d.spec.mod,d.spec.segni,d.spec.det,d.spec.aree,d.spec.solo,d.spec.trac,d.spec.cuc,d.spec.gu,d.spec.pz,d.tipo==='gioiello'?{...d.spec,sch:0}:0,d.spec.m,man])].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
 function mini(d,man=true,px=440){const k=chiaveM(d,man);if(d.tipo==='foto'){const u=immagine(d.spec.img);return`<img alt="" ${u?`src="${u}"`:''}>`}if(!mk[k])mk[k]={d:copia(d),man,px};return`<img alt="" data-m="${k}" ${mk[k].u?`src="${mk[k].u}"`:''}>`}
 const occhio=new IntersectionObserver(L=>{for(const e of L)if(e.isIntersecting){occhio.unobserve(e.target);const k=e.target.dataset.m;if(mk[k]&&!mk[k].u&&!coda.includes(k))coda.push(k)}lavora()},{rootMargin:'300px'});
 new MutationObserver(()=>$$('img[data-m]:not([src]):not([data-o])').forEach(i=>{i.dataset.o=1;occhio.observe(i)})).observe(document.body,{childList:true,subtree:true});
@@ -115,7 +115,7 @@ let rq=0;const ridisegna=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;disegna(
 function disegna(){
   if(vista==='scheda')return totali();if(!TABS[vista])return;const f=foto_();$('#gl').hidden=f;$('#foglio').hidden=!f;
   if(f){const d=doc();$('#foglio').style.setProperty('--r',d.spec.w/d.spec.h);disSvg();telaFoto();return}
-  if($('#bban'))$('#bban').hidden=!doc().spec.z||!!doc().spec.pezzi;vivo3(doc().spec,BAN.on?$('#ban3'):$('#gl'),false,ultimo===vista+(doc().spec.t||doc().spec.base));ultimo=vista+(doc().spec.t||doc().spec.base);disSvg();
+  if($('#bban')){const z=doc().spec.z,q=$('#bban');q.hidden=!!doc().spec.pezzi||!z&&doc().tipo!=='gioiello';q.innerHTML=z?'<b>Tavolo</b><span>Taglia e cuci</span>':'<b>Banco</b><span>Lavora da orafo</span>'}vivo3(doc().spec,BAN.on?$('#ban3'):$('#gl'),false,ultimo===vista+(doc().spec.t||doc().spec.base));ultimo=vista+(doc().spec.t||doc().spec.base);disSvg();
 }
 const puntatori=new Map();
 const zmx=()=>vista==='studio'?ZMAX:5,gmx=()=>vista==='studio'?1.75:1.3;
@@ -328,7 +328,7 @@ scegli(v){nuovo(TUTTO[+v].f())},epers(){nuovo(TUTTO[EROI[U.ero]].f())},eprec(){U
  async approva(){const d=doc();d.spec.sch.stato='Approvato';await salva();if(vista==='scheda')paginaScheda()},
  cura(v){const h=doc().spec.sch;h.cura=h.cura||[];const i=h.cura.indexOf(v);i<0?h.cura.push(v):h.cura.splice(i,1);segna();paginaScheda()},
  async matbase(){try{for(const[k,v]of Object.entries(METALLI))await scriviAz('materiali',{nome:v[0],cat:'Metallo',met:k,um:'g',p:''});for(const[k,v]of Object.entries(GEMME))await scriviAz('materiali',{nome:v[0],cat:'Pietra',gem:k,um:'ct',p:''});gestione();avviso('Metalli e pietre inseriti: ora aggiungi fornitori e prezzi')}catch(e){avviso('Non inseriti: '+e.message)}},nologo(){delete U.ed.o.logo;gestione()},
- ...AC_COLL,...AC_LAB,...AC_VR,...AC_PEN,...AC_MOD,...AC_DET,...AC_EST,...AC_BAN,...AC_SCH,...AC_COPIA,...AC_SPOT,
+ ...AC_COLL,...AC_LAB,...AC_VR,...AC_PEN,...AC_MOD,...AC_DET,...AC_EST,...AC_BAN,...AC_ORO,...AC_FINO,...AC_SCH,...AC_COPIA,...AC_SPOT,
  matpiu(){doc().spec.sch.mat.push({k:uid(),n:'',m:'',comp:'',forn:'',q:'',um:'m',c:''});segna();paginaScheda()},matmeno(v){doc().spec.sch.mat.splice(+v,1);segna();paginaScheda()},matnuovi(){const m=doc().spec.sch.mat;for(const r of materiali(doc())){const q=m.find(x=>x.n===r.n);if(!q){m.push(r);continue}q.m=r.m;for(const k of['comp','forn'])if(r[k])q[k]=r[k];if(r.lib){q.lib=r.lib;q.um=r.um;if(r.c!=='')q.c=r.c}else delete q.lib;if(q.q===''||q.q==null)q.q=r.q}segna();paginaScheda();avviso('Distinta aggiornata')},mxpiu(){const n=$('#mxn').value.trim();if(!n)return avviso('Scrivi il nome della misura');doc().spec.sch.mx.push({n,v:''});segna();paginaScheda()},
  nuovoAz(v,c){const w={materiali:'materiali',ordini:'produzione',spedizioni:'distribuzione',clienti:'distribuzione',rettifiche:'magazzino'}[c];nuovoAz(c);if(vista!==w){U.tieni=true;vaiA(w)}else gestione();$('#ges').scrollTop=0},edit(v,c){const o=copia(AZ[c].find(x=>x.id===v));if(c==='materiali')o.p=prezzoM(o);if(o.righe)o.righe.forEach(r=>r.k=r.pid+'|'+r.tg);U.ed={c,o};gestione();$('#ges').scrollTop=0},chiudiEd(){U.ed=null;gestione()},
  async delAz(v,c){if(U.del!==v){U.del=v;gestione();return}U.del=null;try{await togliAz(c,v);gestione()}catch(e){avviso('Non eliminato: '+e.message)}},

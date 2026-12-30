@@ -50,7 +50,7 @@ DET.crea=(d,sp,C)=>{
 const DN=11;
 DET.monta=(g,sp)=>{docP=sp;const U_=unitaM(g,sp),C=g.userData.campo;let ip=0;for(const d of sp.det){d.k==='pez'&&Object.defineProperty(d,'_i',{value:ip++,configurable:true,enumerable:false,writable:true});U_.forEach((u,i)=>{if(d.uno!=null&&d.uno!==i)return;let o=null;try{o=DET.crea(d,sp,C)}catch(e){console.warn('dettaglio',e)}if(!o)return;o.name='det';o.traverse(x=>{x.name='det';x.userData.det=d.id});u.add(o)})}docP=null;return g};
 DET.solo=sp=>{const g=new THREE.Group(),p=DET.pezzo({t:sp.solo,m:'#d9a93b',x:'R',c:'',g:'rubino'});p.scale.setScalar(2.2);g.add(p);g.userData.vista=[.05,-.35];return g};
-DET.stoffe=sp=>[...(sp.aree||[]).map(a=>a.f).filter(Boolean),...(sp.rit||[]).map(a=>a.f)].concat((sp.det||[]).flatMap(d=>d.k==='pez'?[d.f]:d.k==='img'?[{t:'det',img:d.img}]:d.k==='mio'?Object.values(d.sp.z||{}):[]));
+DET.stoffe=sp=>[...(sp.aree||[]).map(a=>a.f).filter(Boolean),...(sp.rit||[]).map(a=>a.f),...Object.values(sp.pz||{}).map(a=>a.f).filter(Boolean)].concat((sp.det||[]).flatMap(d=>d.k==='pez'?[d.f]:d.k==='img'?[{t:'det',img:d.img}]:d.k==='mio'?Object.values(d.sp.z||{}):[]));
 DET.carica=async id=>{if(DET.tx[id])return;const u=await imgPronta(id);if(!u)return;const i=await carica(u),t=new THREE.Texture(i);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;t.needsUpdate=true;DET.tx[id]={t,q:i.height/i.width}};
 // ---- appoggio sulla superficie ----
 const rayD=window.THREE&&new THREE.Raycaster();

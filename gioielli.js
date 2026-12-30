@@ -128,10 +128,10 @@ function castone(sp,k,t,r,griffe=true){
   g.add(M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),48,r*.075,8,true),m));
   if(griffe&&k!=='perla'){const n=t==='cuore'?[1,6,12,18,23]:t==='trillion'?[4,9,15]:t==='goccia'||t==='navetta'?[0,4,8,12]:[2,6,10,14];
     for(const i of n){const[x,y]=o[i%o.length],c=new THREE.CatmullRomCurve3([V(x*r*.72,y*r*.72,-r*.42),V(x*r*1.05,y*r*1.05,-r*.05),V(x*r*1.03,y*r*1.03,r*.1),V(x*r*.88,y*r*.88,r*.2)]);g.add(M(new THREE.TubeGeometry(c,10,r*.07,6),m));const s=M(new THREE.SphereGeometry(r*.078,8,8),m);s.position.set(x*r*.88,y*r*.88,r*.2);g.add(s)}}
-  return g;
+  g.userData.cas=[k,t,r];return g;
 }
 function dispone(sp,r){
-  const g=new THREE.Group(),k=sp.gemma,k2=sp.gemma2,t=sp.taglio,add=(o,x,y,z=0,rz=0)=>{o.position.set(x,y,z);o.rotation.z=rz;g.add(o);return o};
+  const g=new THREE.Group();g.name='disG';const k=sp.gemma,k2=sp.gemma2,t=sp.taglio,add=(o,x,y,z=0,rz=0)=>{o.position.set(x,y,z);o.rotation.z=rz;g.add(o);return o};
   if(sp.disp==='nessuna')return g;
   if(sp.disp==='fiore'){const n=clamp(Math.round(sp.n),4,12);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,R=r*1.02;add(castone(sp,k,t==='tondo'?'goccia':t,r*Math.min(.62,2.6/n),false),-Math.sin(a)*R,Math.cos(a)*R,0,a+Math.PI*(t==='tondo'?1:0))}add(castone(sp,k2,'tondo',r*.42),0,0,r*.12);return g}
   if(sp.disp==='grappolo'){const n=clamp(Math.round(sp.n),4,18);for(let i=0;i<n;i++){const a=i*2.4,R=r*.42*Math.sqrt(i);add(castone(sp,i%3===1?k2:k,i%2?'tondo':t,r*(.42-.1*(i%3)/2),false),Math.cos(a)*R,Math.sin(a)*R,-i*r*.02)}return g}
@@ -171,7 +171,7 @@ function sagoma(t){
 function anellino(sp,y,r=.11){const a=M(new THREE.TorusGeometry(r,r*.3,10,24),matMet(sp.met));a.position.y=y;a.rotation.y=Math.PI/2.6;return a}
 // ciondolo: appeso in alto a y=0, si sviluppa verso il basso; ritorna {g,h}
 function ciondolo(sp,sc,appeso=true){
-  const g=new THREE.Group(),m=matMet(sp.met),t=sp.ciondolo,dentro=new THREE.Group();let top=1;
+  const g=new THREE.Group();g.name='cioG';const m=matMet(sp.met),t=sp.ciondolo,dentro=new THREE.Group();let top=1;
   const r=.22+sp.dim*.34;
   if(t==='nessuno')return g;
   if(t==='pietra'){const d=dispone({...sp,disp:sp.disp==='nessuna'?'solitario':sp.disp},r*1.5);dentro.add(d);const b=new THREE.Box3().setFromObject(d);top=b.max.y+.02}
@@ -213,7 +213,8 @@ function infila(sp,curva,r,g){           // ripete la fila scelta lungo la curva
   const tot=Math.max(1,Math.round(L/giro))*W.length,k=L/(tot/W.length*giro);
   while(i<tot&&i<400){const b=sp.fila[i%W.length],w=W[i%W.length]*k,[o]=grano(sp,b,r*Math.min(k,1.1)),u=clamp((s+w/2)/L,0,1);o.position.copy(curva.getPointAt(u));const t=curva.getTangentAt(u);o.rotation.z=Math.atan2(t.y,t.x);if(b.f==='stella')o.rotation.z=0;g.add(o);s+=w;i++}
 }
-function creaGioiello(sp0){
+function creaGioiello(sp0){return ORO.monta(creaGio_(sp0),{...copia(BASE_G),...sp0})}
+function creaGio_(sp0){
   const sp={...copia(BASE_G),...sp0},g=new THREE.Group(),r=.045+sp.spess*.1;g.userData.vista=[.12,-.35];
   if(sp.t==='anello'){
     const R=1;g.add(filo(cerchio(R),sp.fascia,r*(sp.fascia==='catena'?.75:1),sp.met,true));
@@ -249,7 +250,7 @@ function creaGioiello(sp0){
   }else{const spi=sp.t==='spilla';g.add(ciondolo(sp,1,!spi));if(spi){const a=M(new THREE.CylinderGeometry(.03,.012,2.5,8),matMet(sp.met));a.rotation.z=Math.PI/2-.35;a.position.z=-.22;g.add(a)}g.userData.vista=[.05,-.3]}
   return g;
 }
-const crea3=(sp,man=true)=>{if(sp.solo)return DET.solo(sp);const r=crea3_(sp,man);EST.vesti(r,sp);return sp.det?.length&&!sp.pezzi?DET.monta(r,sp):r},crea3_=(sp,man)=>{const g=sp.pezzi?creaLook(sp):sp.base?creaCapo(sp,man):sp.z?creaAccessorio(sp):creaGioiello(sp);const se_=new THREE.Group();se_.name='segni';if(sp.segni?.length)for(const s of sp.segni){const t=s.t?finitura3(s):segno3(s);if(t)se_.add(t)}if(se_.children.length){g.add(se_);if(sp.base&&g.userData.campo)deforma(se_,sp,g.userData.campo)}return sp.pezzi||sp.base?g:deforma(g,sp)};
+const crea3=(sp,man=true)=>{if(sp.solo)return DET.solo(sp);CUCI.sp=null;CUCI.U=cmU(sp);const r=crea3_(sp,man);FINO_.vesti(r,sp);EST.vesti(r,sp);return sp.det?.length&&!sp.pezzi?DET.monta(r,sp):r},crea3_=(sp,man)=>{const g=sp.pezzi?creaLook(sp):sp.base?creaCapo(sp,man):sp.z?creaAccessorio(sp):creaGioiello(sp);const se_=new THREE.Group();se_.name='segni';if(sp.segni?.length)sp.segni.forEach((s,i)=>{const t=s.t?finitura3(s):segno3(s);if(!t)return;t.userData.sg=i;if(s.t&&coppia(sp))unitaM(g,sp).forEach((u,k)=>{const q=new THREE.Group();q.name='segni';q.add(k?t.clone():t);u.add(q)});else se_.add(t)});if(se_.children.length){g.add(se_);if(sp.base&&g.userData.campo)deforma(se_,sp,g.userData.campo)}return sp.pezzi||sp.base?g:deforma(g,sp)};
 G3.libera=()=>{const c=G3.mond.children[0];if(c){G3.mond.remove(c);c.traverse(o=>{if(o.geometry&&!Object.values(cacheGem).includes(o.geometry))o.geometry.dispose();if(o.material&&o.material.map){o.material.map.dispose();o.material.dispose()}})}};
 G3.monta=(sp,man=true)=>{G3.libera();const ap=U.aperto&&G3.mv,g=crea3(sp,man&&!ap);if(ap)aggiungiInterno(g,sp);const b=g.userData.box||new THREE.Box3().setFromObject(g),c=b.getCenter(V(0,0));const di=b.getSize(V(0,0));G3.R=di.length()/2;G3.H=di.y/2;G3.L=di.x/2;G3.bx=new THREE.Box3(di.clone().multiplyScalar(-.5),di.clone().multiplyScalar(.5));g.position.sub(c);G3.vista=g.userData.vista;const w=new THREE.Group();w.add(g);G3.mond.add(w)};
 G3.disegna=(w,h,pr=1,rx=G3.rx,ry=G3.ry,z=G3.zoom)=>{const dm=[w,h,pr].join(),fi=!!G3.fin;if(!fi&&G3.dm!==dm){G3.dm=dm;G3.r.setPixelRatio(pr);G3.r.setSize(w,h,false)}if(!G3.off2){G3.r.shadowMap.needsUpdate=true;G3.omb=(G3.omb||0)+1}G3.cam.aspect=w/h;const f=Math.tan(13*Math.PI/180)*Math.min(1,w/h);const L=G3.luce,q=G3.R*Math.min(1.25,2/z)*(G3.mond.children[0]===G3.viv?Math.max(1,G3.sca):1),v=G3.mond.children[0],pe=v&&v===G3.viv&&G3.perno,zd=Math.min(z,2);const vv=v&&v===G3.viv,sc=vv?G3.sca:1;G3.mond.rotation.set(G3.vista[0]+rx,G3.vista[1]+ry,0);if(vv&&(G3.rz||G3.osc))G3.mond.quaternion.premultiply((G3.qz||(G3.qz=new THREE.Quaternion())).setFromAxisAngle(new THREE.Vector3(0,0,1),(G3.rz||0)+(G3.osc||0)));G3.mond.scale.setScalar(sc);if(vv&&G3.pos)G3.mond.position.copy(G3.pos);else G3.mond.position.set(0,0,0);if(vv)pe?v.position.copy(pe).negate():v.position.set(0,0,0);L.target.position.set(0,0,0);if(pe&&z<1.6)L.target.position.copy(pe).negate().multiplyScalar(sc).applyQuaternion(G3.mond.quaternion);if(vv&&G3.pos&&z<1.6)L.target.position.add(G3.pos);L.position.set(-3.2,5.2,5.5).normalize().multiplyScalar(G3.R*3.75).add(L.target.position);const c=L.shadow.camera;c.left=c.bottom=-q;c.right=c.top=q;c.near=G3.R*.4;c.far=G3.R*(8+3*(sc-1>0?sc-1:0));c.updateProjectionMatrix();G3.cam.position.set(0,0,G3.R*1.02/f/zd+.2);G3.cam.zoom=z/zd;if(!G3.off&&G3.cam.view)G3.cam.clearViewOffset();G3.cam.updateProjectionMatrix();G3.taglia(vv);L.shadow.bias=vv&&G3.tag?-.6:-.0024;G3.r.render(G3.sc,G3.cam)};

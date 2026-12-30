@@ -22,6 +22,7 @@ function scarpa(o){                    // forma: suola curva + tomaia a cupola t
   {const q=mesh(griglia((u,v)=>{const t=.5-.5*Math.cos(u*Math.PI);return[wi(t)*.97*(v*2-1),hL(t)+.03,zz(t)]},60,8),o.mi||tinta('#cdb596',.7));q.name='sottopiede';g.add(q)}
   const sp=o.suola||.05,ls=o.sbordo||.02;
   g.add(mesh(griglia((u,v)=>{const a=v*T2,t=.5-.5*Math.cos(u*Math.PI),[x,y]=se(a,1,1,.35),w=wi(t)*(1+ls*2.6);return[w*x,hL(t)-sp/2+.01+y*sp/2,zz(t)+ls*(t*2-1)]},90,24),o.ms,o.zs));
+  if(CUCI.sp?.gu)guardolo(g,{...CUCI.sp.gu,_s:sp},bordoS({hL,wi,zz},sp,ls),o.ms);
   return{g,P,cut,hL,zz,wi};
 }
 const paio=(f,d=.52,a=.0)=>{const g=new THREE.Group(),x=f(),y=x.clone(true);y.scale.x=-1;x.position.x=d;y.position.x=-d;y.position.z=.18;x.rotation.y=a;y.rotation.y=-a;g.add(x,y);return g};
@@ -198,8 +199,9 @@ const CATALOGO=[
  ['Amazzone','stivale',[.8,.35,.1],'liscio',F_('liscia','tinta','#5f3419'),F_('liscia','tinta','#24140b')],['Anfibio','stivale',[.2,.2,.9],'lacci',F_('liscia','tinta','#141416'),F_('liscia','tinta','#1c1c1f')],['Centauro','stivale',[.35,.25,.5],'biker',F_('martellata','tinta','#1a1512'),F_('liscia','tinta','#1a1512')],
  ['Corsa','sneaker',[.15,.4,.5],'fascia',F_('liscia','tinta','#f1eee6'),F_('camoscio','tinta','#0d4a3c')],['Alta','sneaker',[1,.3,1],'stella',F_('camoscio','tinta','#b48a63'),F_('liscia','tinta','#f1eee6')]
 ];
-function nuovoAcc(i=0){const[nome,t,f,v,a,c]=CATALOGO[i];return completa({tipo:'accessorio',nome,id:null,spec:{t,f:[...f],v,z:{a:copia(a),b:copia(c)},m:CATALOGO[i].m||'#d9a93b',items:[]}})}
+function nuovoAcc(i=0){const[nome,t,f,v,a,c]=CATALOGO[i];return completa({tipo:'accessorio',nome,id:null,spec:{t,f:[...f],v,z:{a:copia(a),b:copia(c)},m:CATALOGO[i].m||'#d9a93b',items:[],...copia(CATALOGO[i].x||{})}})}
 function creaAccessorio(sp){
+  CUCI.sp=sp;CUCI.i=0;CUCI.U=cmU(sp);
   const A=ACC[sp.t]||ACC.tote,g=new THREE.Group(),fa={...sp.z.a},fb={...sp.z.b};if(!FIN[fa.f])fa.f=FDEF[sp.t][0];if(!FIN[fb.f])fb.f=FDEF[sp.t][1];
   const mc=lin(col(fa.a)).lerp(new THREE.Color('#e8d9bd'),.45).convertLinearToSRGB();filoC='#'+mc.getHexString();
   A.m3(g,sp.f.map(x=>clamp(+x||0,0,1)),stoffa(fa),stoffa(fb),metallo(sp.m),A.v[sp.v]?sp.v:Object.keys(A.v)[0],sp);g.userData.vista=A.vista||[.15,-.45];

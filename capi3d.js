@@ -125,7 +125,7 @@ function vesti(m,L){                   // nasconde le parti del manichino copert
     if(!(p.spacco>.03)){const h={pantaloni:446+p.lung*312,tuta:446+p.gambaL*312,gonna:350+p.lung*410,sopra:250+p.lung*500}[s.base]||Math.max(...(s.pt||[[0,0]]).map(q=>q[1]));ga=Math.max(ga,(h-26-395)/357)}}
   m.traverse(o=>{if(o.name==='spalla')o.visible=!sp_;const z=o.userData.z,f=z==='_braccio'?br-.1:z==='_gamba'?ga:0;if(z==='_busto'&&vi){o.geometry=o.geometry.clone();o.geometry.setDrawRange(0,Math.ceil((vi+14-100)/320*80)*64*6)}if(f>.02){const rg=z==='_braccio'?50:60,cl=z==='_braccio'?28:32;o.geometry=o.geometry.clone();o.geometry.setDrawRange(Math.floor(f*rg)*cl*6,Infinity)}});
 }
-function creaCapo(sp,man=true){  // aggiunge il manichino e inquadra il capo
+function creaCapo(sp,man=true){CUCI.sp=sp;CUCI.i=0;CUCI.U=cmU(sp);  // aggiunge il manichino e inquadra il capo
   const g=creaCapo_(sp),q=sp.p||{};g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);
   if(man&&sp.man!==false){const m=manichino3();m.userData.uomo=1;vesti(m,[sp]);g.add(m);b.min.y-=.35;b.max.y+=.5}g.userData.box=b;return g}
 function creaCapo_(sp){if(!STR&&!creaLook.attivo)usaCorpo(kLinea(sp));const man=false;const f=copia(sp);const mc=lin(col(sp.z.corpo.a)).lerp(new THREE.Color('#e8d9bd'),.4).convertLinearToSRGB();filoC='#'+mc.getHexString();const g=capo3(f,man);g.userData.vista=[.04,-.38];return deforma(g,sp)}

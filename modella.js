@@ -5,7 +5,7 @@ const cmU=sp=>sp.base?23.8:sp.t==='schizzo'?({cappello:10.4,ciondolo:1.2,orecchi
 const coppia=sp=>!sp.base&&(DALTO.includes(sp.t)||['orecchini','guanti'].includes(sp.t)||sp.t==='schizzo'&&sp.v==='orecchini');
 const MOD={at:'tira',r:.16,sim:true,y:.5,pa:'corpo'};
 const vuotoM=m=>!m||!(m.sc&&m.sc.some(x=>Math.abs(x-1)>1e-4)||m.sez?.length||m.pun?.length||m.fx&&Object.values(m.fx).some(v=>Math.abs(v)>1e-3));
-const unitaM=(g,sp)=>{if(!coppia(sp))return[g];const c=g.children.length===1&&g.children[0].children.length===2?g.children[0].children:g.children;return c.slice(0,2)};
+const unitaM=(g,sp)=>{if(!coppia(sp))return[g];const f=g.children.filter(o=>o.name!=='segni'),c=f.length===1&&f[0].children.length===2?f[0].children:f;return c.slice(0,2)};
 // ---- campo di deformazione ----
 function campoM(g,sp){                      // misura la forma di partenza: ingombro, asse delle maniche e delle gambe
   const u=unitaM(g,sp)[0],C={u:cmU(sp),capo:!!sp.base,ma:null,ga:null};g.updateMatrixWorld(true);const inv=u.matrixWorld.clone().invert(),M=new THREE.Matrix4(),v=new THREE.Vector3(),b=new THREE.Box3(),ma=[],ga=[];

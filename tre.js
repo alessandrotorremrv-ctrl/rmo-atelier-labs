@@ -50,7 +50,7 @@ const metallo=c=>Mmt[c]||(Mmt[c]=incanta(new THREE.MeshStandardMaterial({color:l
 const tinta=(c,ro=.6,x={})=>new THREE.MeshPhysicalMaterial({color:lin(c),roughness:ro,side:2,...x});
 // ---- superfici ----
 function griglia(f,nu,nv,o={}){        // f(u,v) -> [x,y,z]; uv in misura reale
-  if(G3.q<1&&nu*nv>300){nu=Math.max(10,Math.round(nu*G3.q));nv=Math.max(8,Math.round(nv*G3.q))} // forma provvisoria mentre si trascina
+  const nu0=nu,nv0=nv;if(G3.q<1&&nu*nv>300){nu=Math.max(10,Math.round(nu*G3.q));nv=Math.max(8,Math.round(nv*G3.q))} // forma provvisoria mentre si trascina
   const P=[],U=[],I=[],R=[];
   for(let j=0;j<=nv;j++){const r=[];for(let i=0;i<=nu;i++)r.push(f(i/nu,j/nv));R.push(r)}
   const mid=R[nv>>1];let L=0;const su=[0];for(let i=1;i<=nu;i++){let m=0;for(const r of[R[0],mid,R[nv]])m=Math.max(m,Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1],r[i][2]-r[i-1][2]));L+=m;su.push(L)}
@@ -58,7 +58,7 @@ function griglia(f,nu,nv,o={}){        // f(u,v) -> [x,y,z]; uv in misura reale
   if(o.giro)for(let i=0;i<=nu;i++)su[i]*=Math.max(1,Math.round(L/(o.tile||.5)))*(o.tile||.5)/L;
   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){P.push(...R[j][i]);U.push(su[i],-sv[j])}
   const w=nu+1;for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*w+i;I.push(a,a+w,a+1,a+1,a+w,a+w+1)}
-  const g=new THREE.BufferGeometry();g.userData={nu,nv,giro:!!o.giro};g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+  const g=new THREE.BufferGeometry();g.userData={nu,nv,nu0,nv0,giro:!!o.giro};g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
   if(o.giro){const n=g.attributes.normal;for(let j=0;j<=nv;j++){const a=j*w,b=a+nu,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;for(const i of[a,b])n.setXYZ(i,x/l,y/l,z/l)}}
   return g;
 }
@@ -76,9 +76,9 @@ function nastro(P,w,t,m,z,o={}){       // striscia (cinghia, manico) con spessor
 }
 const GCUC={};
 let filoC='#b9a07c';
-function cuciture(P,c=filoC,passo=.055,r=.0075){ // P: punti già sulla superficie
-  const k=curva(P),L=k.getLength(),n=Math.max(2,Math.round(L/passo)),g=GCUC.g||(GCUC.g=(()=>{const g=new THREE.CylinderGeometry(1,1,1,6);g.rotateX(Math.PI/2);return g})()),im=new THREE.InstancedMesh(g,GCUC[c]||(GCUC[c]=tinta(c,.8)),n),o=new THREE.Object3D();
-  for(let i=0;i<n;i++){const u=(i+.5)/n;o.position.copy(k.getPointAt(u));o.lookAt(o.position.clone().add(k.getTangentAt(u)));o.scale.set(r,r,passo*.62);o.updateMatrix();im.setMatrixAt(i,o.matrix)}
+function cuciB(P,c,passo,r,bello){ // P: punti già sulla superficie
+  const k=curva(P),L=k.getLength(),n=Math.max(2,Math.round(L/passo)),g=GCUC.g||(GCUC.g=(()=>{const g=new THREE.CylinderGeometry(1,1,1,6);g.rotateX(Math.PI/2);return g})()),im=new THREE.InstancedMesh(bello?geoFilo():g,bello?matFilo(c):GCUC[c]||(GCUC[c]=tinta(c,.8)),n),o=new THREE.Object3D();
+  for(let i=0;i<n;i++){const u=(i+.5)/n;o.position.copy(k.getPointAt(u));o.lookAt(o.position.clone().add(k.getTangentAt(u)));o.scale.set(r,r,bello?Math.min(passo*.36,passo/2):passo*.62);o.updateMatrix();im.setMatrixAt(i,o.matrix)}
   im.frustumCulled=false;return im;
 }
 function lamina(sh,sp,m,z,bev=.02,seg=3){const g=new THREE.ExtrudeGeometry(sh,{depth:sp,bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelSegments:seg,curveSegments:28});return mesh(g,m,z)}
