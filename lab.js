@@ -17,7 +17,7 @@ function sposta(dx,dy){if(RA.on){const k=1/ppm();posV().x+=dx*k;G3.pos.y-=dy*k;r
 function porta(o,ms=520){                  // movimento morbido verso una vista
   cancelAnimationFrame(lTween);cancelAnimationFrame(lSpinta);if(RA.on||G3.pos){o.pos=o.pos||new THREE.Vector3();if(o.sca==null)o.sca=1;posV()}RA.vola=false;const a={sca:G3.sca,pos:G3.pos?.clone(),rx:G3.rx,ry:G3.ry,rz:G3.rz||0,zoom:G3.zoom,p:pernoV().clone()},t0=performance.now();
   if(o.ry!=null){const g=Math.PI*2;o.ry=a.ry+((o.ry-a.ry+Math.PI)%g+g)%g-Math.PI}
-  const f=t=>{const k=ferma_()?1:Math.min(1,(t-t0)/ms),e=1-(1-k)**3;for(const x of['rx','ry','rz','zoom','sca'])if(o[x]!=null)G3[x]=a[x]+(o[x]-a[x])*e;if(o.p)G3.perno.lerpVectors(a.p,o.p,e);if(o.pos)G3.pos.lerpVectors(a.pos,o.pos,e);RA.guarda=k<1||G3.zoom>1.5;G3.ridisegna();if(k<1)lTween=requestAnimationFrame(f)};f(t0+(ferma_()?ms:0));
+  const f=t=>{const k=ferma_()?1:Math.min(1,(t-t0)/ms),e=1-(1-k)**3;for(const x of['rx','ry','rz','zoom','sca'])if(o[x]!=null)G3[x]=a[x]+(o[x]-a[x])*e;if(o.p)pernoV().lerpVectors(a.p,o.p,e);if(o.pos&&G3.pos)G3.pos.lerpVectors(a.pos,o.pos,e);RA.guarda=k<1||G3.zoom>1.5;G3.ridisegna();if(k<1)lTween=requestAnimationFrame(f)};f(t0+(ferma_()?ms:0));
 }
 function colpo(x,y){const b=G3.r.domElement.getBoundingClientRect(),r=new THREE.Raycaster();r.setFromCamera({x:(x-b.left)/b.width*2-1,y:1-(y-b.top)/b.height*2},G3.cam);return r.intersectObjects(G3.mond.children,true).find(i=>i.object.visible!==false&&!(G3.tag&&MAG.taglio.distanceToPoint(i.point)<-.02))}
 function fuoco(x,y){                       // avvicina il dettaglio toccato; di nuovo: torna indietro
@@ -35,7 +35,7 @@ let lMoto=false;function lancia(vx,vy,tau=260){                    // inerzia do
 }
 function strumenti(){
   const I={gira:'M20 12a8 4 0 1 1-4-3.5M17 5l-1 3.5 3.5 1',luce:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',interno:'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9M7 13.5l2 1',video:'M4 6h11v12H4zM15 10l5-3v10l-5-3M8 9.5v5l4-2.500z',matita:'M5 19l1-4L16.500 4.500l3 3L9 18zM14 7l3 3',centra:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M12 10v4M10 12h4'},b=(a,k,l,p)=>`<button data-act="${a}" ${p!=null?`aria-pressed="${p}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg><span>${l}</span></button>`;
-  $('#lat').innerHTML=`<button id="braum" data-act="raum"><b>Re.Aum.</b><span>Realtà aumentata</span></button><button id="bban" data-act="banco"><b>Tavolo</b><span>Taglia e cuci</span></button>${b('lgira','gira','Giro 360°',!!U.gira)}${b('lluce','luce',LUCI[U.luce||'studio'][0])}${haInterno(doc())?b('linterno','interno','Interno',U.zona==='fodera'):''}${b('lcentra','centra','Centra')}${b('schizzo','matita','Disegna')}${b('spot','video','Video')}`;
+  $('#lat').innerHTML=`<button id="braum" data-act="raum"><b>Re.Aum.</b><span>Realtà aumentata</span></button><button id="bban" data-act="banco">${doc().spec.z||doc().tipo!=='gioiello'?'<b>Tavolo</b><span>Taglia e cuci</span>':'<b>Banco</b><span>Lavora da orafo</span>'}</button>${b('lgira','gira','Giro 360°',!!U.gira)}${b('lluce','luce',LUCI[U.luce||'studio'][0])}${haInterno(doc())?b('linterno','interno','Interno',U.zona==='fodera'):''}${b('lcentra','centra','Centra')}${b('schizzo','matita','Disegna')}${b('spot','video','Video')}`;
   $('#tav').style.setProperty('--luce',`radial-gradient(ellipse at 50% 42%,${LUCI[U.luce||'studio'][5].split(',').map((c,i)=>c+[' 0',' 42%',' 100%'][i]).join()})`);
 }
 const AC_LAB={

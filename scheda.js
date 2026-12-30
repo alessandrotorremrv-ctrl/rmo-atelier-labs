@@ -20,7 +20,7 @@ const CODICE={capo:'AB',accessorio:'AC',gioiello:'GI',foto:'FT'};
 const codNuovo=t=>`RMO-${CODICE[t]||'XX'}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
 function schedaDi(d){
   const s=d.spec;if(!s.sch)s.sch={cod:codNuovo(d.tipo),coll:'',stag:'',stato:'Bozza',tg:42,resp:'',mat:materiali(d),man:'',alt:'',ric:2.5,iva:22,note:'',desc:'',cura:[],tol:1,conf:'',qp:'',ov:{},mx:d.tipo==='capo'?[]:(MISURE_EXTRA[d.tipo==='gioiello'&&s.t==='anello'?'anello':d.tipo]||[]).map(n=>({n,v:''}))};
-  const h=s.sch,k=JSON.stringify([s.mod||0,s.trac?.id||0,...(s.det||s.segni||s.aree||conEstro(s)?[s.det,s.segni?.map(x=>[x.t,x.c,x.l]),s.aree?.length,Object.values(s.z||{}).map(z=>[z.ef,z.su])]:[])]);if(h.mk!==k&&h.stato!=='Approvato'&&window.THREE&&d.tipo!=='foto'&&d.tipo!=='look')try{h.mx=(h.mx||[]).filter(r=>!r.mod).concat(MOD.righe(s));h.mk=k;if(d.tipo==='accessorio'){const q=MOD.ingombro(s),L={'Larghezza (cm)':q[0],'Altezza (cm)':q[1],'Profondità (cm)':q[2]};for(const r of h.mx)if(L[r.n]&&(r.v===''||r.st)){r.v=String(Math.round(L[r.n]*2)/2).replace('.',',');r.st=1}}}catch(e){console.warn(e)}
+  const h=s.sch,k=JSON.stringify([s.mod||0,s.trac?.id||0,s.int||0,s.inc||0,s.z?.fodera||0,...(s.det||s.segni||s.aree||conEstro(s)?[s.det,s.segni?.map(x=>[x.t,x.c,x.l]),s.aree?.length,Object.values(s.z||{}).map(z=>[z.ef,z.su])]:[])]);if(h.mk!==k&&h.stato!=='Approvato'&&window.THREE&&d.tipo!=='foto'&&d.tipo!=='look')try{h.mx=(h.mx||[]).filter(r=>!r.mod).concat(MOD.righe(s));h.mk=k;if(d.tipo==='accessorio'){const q=MOD.ingombro(s),L={'Larghezza (cm)':q[0],'Altezza (cm)':q[1],'Profondità (cm)':q[2]};for(const r of h.mx)if(L[r.n]&&(r.v===''||r.st)){r.v=String(Math.round(L[r.n]*2)/2).replace('.',',');r.st=1}}}catch(e){console.warn(e)}
   return h;
 }
 const misure=d=>d.tipo==='capo'?con(null,()=>capo(d.spec)).mis.map(([n,v,g])=>({n,v:Math.round(v*2)/2,g})):[];
@@ -30,16 +30,17 @@ function quote(mis,d){                 // linee di quota sul disegno tecnico
   return mis.filter(m=>m[3]).map(m=>{const[x,y,a,b]=m[3].map(n1),v=y!==b,t=cm(base42(d,{n:m[0],v:Math.round(m[1]*2)/2})),X=(x+a)/2,Y=(y+b)/2,w=t.length*7+8;
     return`<g pointer-events="none" stroke="#8a1538" stroke-width="1.2"><path d="M${x} ${y}L${a} ${b}${v?`M${x-6} ${y}h12M${a-6} ${b}h12`:`M${x} ${y-5}v10M${a} ${b-5}v10`}" fill="none"/><rect x="${n1(X-w/2)}" y="${n1(Y-9)}" width="${w}" height="18" fill="#fff" stroke="none"/><text x="${n1(X)}" y="${n1(Y+4.5)}" text-anchor="middle" font-size="13" font-weight="600" font-family="'Hanken Grotesk', Helvetica, sans-serif" fill="#8a1538" stroke="none">${t}</text></g>`}).join('');
 }
-const VISTE_G=[['Principale',0,0],['Frontale',null,null],['Laterale',null,1.5708],['Dall\'alto',1.4,null]];
-async function vistaG(d,v,px=560){await prepara(stoffe(d.spec));if(!G3.avvia())return'';if(v===0)return foto3(d,px);const q=crea3(d.spec).userData.vista,[,a,b]=VISTE_G[v];return foto3(d,px,(a||0)-q[0],(b||0)-q[1])}
+const VISTE_G=[['Principale',0,0],['Frontale',null,null],['Laterale',null,1.5708],['Dall\'alto',1.4,null],['Retro',null,3.1416]];
+async function vistaG(d,v,px=560){await prepara(stoffe(d.spec));if(!G3.avvia())return'';if(v==='int')return fotoInt(d,px);if(v===0)return foto3(d,px);const q=crea3(d.spec).userData.vista,[,a,b]=VISTE_G[v];return foto3(d,px,(a||0)-q[0],(b||0)-q[1])}
 function figure(d){
   const F=figure_(d);if(d.spec.trac?.tav)F.unshift(['Disegno','<canvas data-tav width="700" height="770"></canvas>']);return F}
 async function tavolaScheda(){const e=$('#sch [data-tav]'),s=doc().spec;if(!e)return;try{const z=s.z,c=await dipingiTavola({...copia(s.trac.tav),z:{a:z.corpo||z.a,b:z.dettagli||z.b},m:s.m},700,{chiaro:1,nome:false});e.getContext('2d').drawImage(c,0,0)}catch(x){console.warn(x)}}
 function figure_(d){
-  if(d.tipo==='capo')return[['Fronte',svgDi(d,false,{tec:true,quote:true}),1],['Retro',svgDi(d,false,{tec:true,lato:'retro'}),1],['Campione',mini(d,true,700)]];
+  if(d.tipo==='capo')return[['Fronte',svgDi(d,false,{tec:true,quote:true}),1],['Retro',svgDi(d,false,{tec:true,lato:'retro'}),1],['Campione',mini(d,true,700)],['Retro in 3D','<img alt="" data-vg="4">'],...figInt(d)];
   if(d.tipo==='foto')return[['Immagine',F.base?`<img alt="" src="${F.base.toDataURL('image/webp',.85)}">`:'']];
-  return VISTE_G.map(([n],i)=>[n,`<img alt="" data-vg="${i}">`]);
+  return[...VISTE_G.map(([n],i)=>[n,`<img alt="" data-vg="${i}">`]),...figInt(d)];
 }
+const figInt=d=>haInterno(d)?[[d.tipo==='gioiello'?'Interno e incisioni':'Interno','<img alt="" data-vg="int">']]:[];
 function paginaScheda(){
   const d=doc(),h=schedaDi(d),M=misure(d),i=(p,v,x='')=>`<input class="fi" id="sc-${p}" data-p="spec.sch.${p}" value="${esc(v)}" ${x}>`,nu='type="number" min="0" step="any" inputmode="decimal"';
   const TA=taglieDi(d),ok=h.stato==='Approvato'&&d.id&&(CREA.find(c=>c.id===d.id)?.spec.sch?.stato==='Approvato'),man=mancanti(d);
@@ -54,7 +55,7 @@ function paginaScheda(){
   <div class="due"><div class="tito"><h3>Costi e prezzo</h3><div class="cam" style="border:0;padding:0;grid-template-columns:1fr 1fr"><label>Manodopera €${i('man',h.man,nu)}</label><label>Altri costi €${i('alt',h.alt,nu)}</label><label>Ricarico (×)${i('ric',h.ric,nu)}</label><label>IVA %${i('iva',h.iva,nu)}</label><label>Pezzi previsti${i('qp',h.qp??'',nu)}</label></div><table style="margin-top:12px"><tbody><tr><td>Materiali</td><td class="n" id="cm"></td></tr><tr><td>Costo industriale</td><td class="n" id="cc"></td></tr><tr><td>Prezzo netto</td><td class="n" id="cn"></td></tr><tr><td>Prezzo al pubblico, IVA inclusa</td><td class="n tot" id="ci"></td></tr></tbody></table></div>
   <div><h3>Note di lavorazione</h3><textarea class="fi" id="sc-note" data-p="spec.sch.note" style="min-height:210px" placeholder="Cuciture, finiture, etichette, lavaggio, istruzioni per il laboratorio">${esc(h.note)}</textarea><h3>Cura e manutenzione</h3><div class="ch">${CURA.map(c=>`<button data-act="cura" data-v="${c}" ${lab()?'disabled':''} aria-pressed="${(h.cura||[]).includes(c)}">${c}</button>`).join('')}</div><label class="bl">Confezione ed etichette${i('conf',h.conf??'','placeholder="Scatola, sacchetto, cartellino"')}</label></div></div><h3>Descrizione per clienti e investitori</h3><textarea class="fi" id="sc-desc" data-p="spec.sch.desc" style="min-height:110px" placeholder="Racconta il capo in poche righe: ispirazione, uso, cosa lo rende speciale">${esc(h.desc||'')}</textarea></div>`;
   if(!tit())$$('#sch .tito').forEach(e=>e.remove());if(lab()){$$('#sch .mod_').forEach(e=>e.remove());$$('#sch input,#sch select,#sch textarea').forEach(e=>e.disabled=true)}
-  tavolaScheda();$$('#sch [data-vg]').forEach(async i=>{i.src=await vistaG(d,+i.dataset.vg)});totali();
+  tavolaScheda();$$('#sch [data-vg]').forEach(async i=>{i.src=await vistaG(d,i.dataset.vg==='int'?'int':+i.dataset.vg)});totali();
 }
 function totali(){
   if(vista!=='scheda')return;const d=doc(),h=d.spec.sch,c=conti(h),M=misure(d);
@@ -67,7 +68,7 @@ function rifila(c){           // toglie i margini trasparenti
   if(e<=a)return c;a=Math.max(0,a-8);b=Math.max(0,b-8);const t=tela(Math.min(c.width,e+10)-a,Math.min(c.height,f+10)-b);t.getContext('2d').drawImage(c,-a,-b);return t;
 }
 function mancanti(d){const h=d.spec.sch,o=[];if(h.mat.some(r=>!r.comp))o.push('composizione dei materiali');if(h.mat.some(r=>!r.forn))o.push('fornitori');if(h.mat.some(r=>r.q===''))o.push('quantità');if(h.mx.some(r=>r.v===''))o.push('misure');if(tit()&&!conti(h).costo)o.push('costi');if(!h.desc)o.push('descrizione');return o}
-const azienda=()=>({nome:'RMO Atelier',...(AZ.dati[0]||{})});
+const azienda=()=>({nome:'RMO Atelier Labs',...(AZ.dati[0]||{})});
 const approvato=d=>d.spec.sch?.stato==='Approvato'&&!!d.spec.sch.rev;
 async function loghi(){const a=azienda();if(!a.logo)return null;const u=await imgPronta(a.logo);if(!u)return null;const i=await carica(u);return i}
 // scheda tecnica ufficiale per il laboratorio: nessun costo. Con p aggiunge le pagine a un PDF esistente
@@ -80,7 +81,7 @@ async function schedaPdf(d,p){
   const bozza_=()=>{if(ok)return;p.setFont('helvetica','bold');p.setFontSize(110);p.setTextColor(238,234,228);p.text('BOZZA',W/2,125,{align:'center',angle:28})};
   const piede=()=>{riga(199);T([az.nome,az.piva&&'P.IVA '+az.piva,az.sede].filter(Boolean).join('  |  '),L,204,{z:7.5,c:G});T(`${h.cod}  |  Rev. ${ok?h.rev:'bozza'}  |  Pagina ${pag}`,R,204,{z:7.5,c:G,a:'right'})};
   const testata=t=>{pag++;bozza_();marca(L,15,7);T(d.nome+', '+h.cod,R,12,{a:'right',z:10,b:1});T(t,R,17,{a:'right',z:8.5,c:G});riga(21,.5,25);piede();y=30},nuova=t=>{p.addPage('a4','landscape');testata(t)},spazio=(n,t)=>{if(y+n>194)nuova(t)};
-  const img=async(o,x,Y,w,hh)=>{let c;if(typeof o==='number'){const i=await carica(await vistaG(d,o,1000));c=tela(1000,1000);c.getContext('2d').drawImage(i,0,0)}else c=await suTela(d,o.tec?1300:1100,o.man!==false,o);c=rifila(c);const b=tela(c.width,c.height),g=b.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,b.width,b.height);g.drawImage(c,0,0);const k=Math.min(w/b.width,hh/b.height),a=b.width*k,e=b.height*k;p.addImage(b.toDataURL('image/jpeg',.9),'JPEG',x+(w-a)/2,Y+(hh-e)/2,a,e)};
+  const img=async(o,x,Y,w,hh)=>{let c;if(typeof o==='number'||o==='int'){const i=await carica(await vistaG(d,o,1000));c=tela(1000,1000);c.getContext('2d').drawImage(i,0,0)}else c=await suTela(d,o.tec?1300:1100,o.man!==false,o);c=rifila(c);const b=tela(c.width,c.height),g=b.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,b.width,b.height);g.drawImage(c,0,0);const k=Math.min(w/b.width,hh/b.height),a=b.width*k,e=b.height*k;p.addImage(b.toDataURL('image/jpeg',.9),'JPEG',x+(w-a)/2,Y+(hh-e)/2,a,e)};
   // copertina
   pag++;bozza_();marca(L+4,28,13);T('SCHEDA TECNICA',L+4,58,{z:10,c:G});p.setFont('times','normal');p.setFontSize(38);p.setTextColor(25,24,23);const nr=p.splitTextToSize(pu(d.nome),125);p.text(nr,L+4,74);y=74+nr.length*14;
   const cat=d.tipo==='capo'?REPARTI.Abbigliamento[grCapo([0,d.spec.base,d.spec.p])]+', linea '+LINEE[d.spec.linea||'donna'].toLowerCase():d.tipo==='accessorio'?ACC[d.spec.t].n:d.tipo==='gioiello'?TIPI[d.spec.t]:'Capo da fotografia';
@@ -88,8 +89,10 @@ async function schedaPdf(d,p){
   y=Math.max(y,104);for(const[a,b]of cam){T(a,L+4,y,{z:9,c:G});T(p.splitTextToSize(pu(b),90)[0],L+38,y,{z:10,b:1});y+=7.6}
   await img(d.tipo==='capo'||d.tipo==='foto'?{}:0,158,18,122,172);piede();
   // disegni
-  if(d.tipo==='capo'){nuova('Disegno tecnico, misure in cm, taglia '+taglieDi(d)[2]);await img({tec:true,quote:true},L,26,150,160);await img({tec:true,lato:'retro'},168,26,112,160);T('Fronte',L+75,193,{a:'center',z:9});T('Retro',224,193,{a:'center',z:9})}
+  if(d.tipo==='capo'){nuova('Disegno tecnico, misure in cm, taglia '+taglieDi(d)[2]);await img({tec:true,quote:true},L,26,150,160);await img({tec:true,lato:'retro'},168,26,112,160);T('Fronte',L+75,193,{a:'center',z:9});T('Retro',224,193,{a:'center',z:9});nuova('Viste in 3D');for(const[i,x]of[[1,L],[2,L+90],[4,L+180]]){await img(i,x,30,84,152);T(VISTE_G[i][0],x+42,190,{a:'center',z:9})}}
   else if(d.tipo!=='foto'){nuova('Viste');for(const[i,x]of[[1,L],[2,L+90],[3,L+180]]){await img(i,x,34,84,145);T(VISTE_G[i][0],x+42,190,{a:'center',z:9})}}
+  // interno: immagine grande e tutto quello che serve per farlo
+  if(haInterno(d)){nuova(d.tipo==='gioiello'?'Interno e incisioni':'Interno');await img('int',L,28,150,162);const R_=[...INT.righe(d.spec),...(d.tipo==='gioiello'?(d.spec.det||[]).filter(x=>x.inc).map(x=>({n:'Incisione esterna',v:INC.nome(x).replace('Incisione ','')+', '+INC.desc(x)})):[])];let Y=36;T(d.tipo==='gioiello'?'Cosa incidere':'Come è fatto dentro',176,Y,{b:1,z:11});Y+=9;for(const r of R_){T(r.n,176,Y,{z:8.5,c:G});const t=p.splitTextToSize(pu(r.v),R-176);p.setFontSize(10);T(t.join('\n'),176,Y+5,{z:10});Y+=9+t.length*4.6}if(!R_.length)T('Nessuna lavorazione particolare.',176,Y,{z:9,c:G})}
   // tabelle
   const M=misure(d),TA=taglieDi(d);nuova('Misure e materiali');
   const tab=(tit,capi,x,righe,ti='Misure e materiali')=>{spazio(26,ti);T(tit,L,y,{b:1,z:11});y+=7;const te=()=>{capi.forEach((c,i)=>T(c,x[i][0],y,{b:1,z:8,a:x[i][1]}));riga(y+2,.3,25);y+=7};te();for(const r of righe){const cel=r.map((c,i)=>x[i][2]?p.splitTextToSize(pu(c),x[i][2]*1.05):[pu(c)]),n=Math.max(...cel.map(c=>c.length));if(y+n*4>194){nuova(ti);te()}cel.forEach((c,i)=>T(c.join('\n'),x[i][0],y,{z:8.5,a:x[i][1]}));riga(y+n*4-2);y+=n*4+2.2}y+=6};
