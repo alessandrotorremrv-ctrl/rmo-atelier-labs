@@ -61,7 +61,7 @@ function accendi(id){for(const e of $$('#raelenco [data-g]'))e.classList.toggle(
 RA.pose=(ora,b)=>{
   const M=Object.values(RA.mani).filter(m=>m.t===ora&&!m.penna);GS.att=null;
   for(const m of M){const n=m.giu?'':nomePosa(m.pz);
-    if(n===m.pn)m.pv=ora;else if(ora-(m.pv||0)>(['','palmo','indice','pugno'].includes(n)?120:m.ve&&Math.hypot(...m.ve)>(m.ms||90)*1.3?1e9:260)){m.pn=n;m.pt=m.pv=ora;m.px=m.P[9][0];m.py=m.P[9][1];m.tr=[];m.reg=null;m.usato=false;m.ind=null}}
+    if(n===m.pn)m.pv=ora;else if(ora-(m.pv||0)>(['','palmo','indice','pugno'].includes(n)?120:m.av&&Math.hypot(...m.av)>(m.ms||90)*1.3?1e9:260)){m.pn=n;m.pt=m.pv=ora;m.px=m.P[9][0];m.py=m.P[9][1];m.tr=[];m.reg=null;m.usato=false;m.ind=null}}
   if(!RA.libero&&!provando()&&!GS.avanzati)return;
   if(M.some(m=>m.giu)||!M.length){for(const m of M)m.pt=ora;if(!M.length)GS.fatto='';return}
   const due=M.length===2&&M[0].pn===M[1].pn&&M[0].pn?M[0].pn:'',id2=due&&Object.keys(GESTI).find(k=>GESTI[k][0]===due&&GESTI[k][1]===2&&(GESTI[k][2]||k==='indici')&&(GS.avanzati||!SCORC.includes(k)));
