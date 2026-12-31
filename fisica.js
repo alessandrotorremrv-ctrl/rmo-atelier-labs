@@ -21,7 +21,7 @@ RA.fisica=dt=>{
   const p=posV(),o=RA.osc,R=G3.R||1,ten=RA.tenutoDa();dt=Math.min(40,dt);
   // dondolio: conta quanto in alto lo tieni e quanto accelera la mano
   const M=Object.values(RA.mani).find(m=>m.giu&&m.modo==='scena'&&m.tiene),vx=(p.x-(RA.px??p.x))/dt/R,ac=(vx-(RA.vx||0))/dt;RA.px=p.x;RA.vx=vx;const le=M?.leva||0;
-  if(le>.02)o.v+=clamp(ac,-.0006,.0006)*dt*le*1.5;o.v+=(-.00006*(1+le*.4)*o.z)*dt;o.v*=Math.exp(-dt/(le>.02?520:190));o.z=clamp(o.z+o.v*dt,-.75,.75);if(Math.abs(o.z)+Math.abs(o.v)*200>.0008){G3.osc=o.z;G3.ridisegna()}else G3.osc=o.z=0;if(!RA.libero){RA.vola=false;return}
+  if(le>.02)o.v+=clamp(ac,-.0006,.0006)*dt*le*1.5;o.v+=(-.00006*(1+le*.4)*o.z)*dt;o.v*=Math.exp(-dt/(le>.02?520:190));o.z=clamp(o.z+o.v*dt,-.75,.75);if(Math.abs(o.z)+Math.abs(o.v)*200>.0008){G3.osc=0}else G3.osc=o.z=0;if(!RA.libero){RA.vola=false;return}
   if(ten){RA.vola=false;RA.fermoDa=0;return}
   if(RA.vola){
     const s=suolo(),v=RA.vel;if(p.y>s){v.y-=R*.0000088*dt;p.y+=v.y*dt;if(p.y<=s){p.y=s;const f=Math.abs(v.y)/R;if(f>.0008){suono('posa');MAG.colpo=performance.now();MAG.scoppio(centroV().add(new THREE.Vector3(0,-G3.H*G3.sca*.95,R*.2)),Math.round(clamp(f*9000,6,34)),.5)}v.y=f>.0011?-v.y*.27:0}}
