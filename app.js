@@ -100,12 +100,17 @@ async function vivo3(sp,dove,ruota,tieni){
 // un solo disegno per fotogramma; se il computer fatica, la risoluzione scende da sola, e a fermo torna piena
 const QD={pr:0,t:0,m:16,n:0,o:0,fin:0,in_:0};
 const prMax=()=>Math.min(typeof RA!=='undefined'&&RA.on?1.25:2,devicePixelRatio||1);
+// In Re.Aum. la scheda grafica serve anche per leggere la mano: un disegno nuovo parte solo quando il precedente è davvero finito, e lascia sempre spazio al riconoscimento
+const REC={f:null,t:0,gpu:12,dopo:0,occ:1.3,n:0};
+REC.libero=t=>{const gl=G3.r.getContext();if(!gl.fenceSync)return t-REC.t>=22;if(REC.f){if(!gl.isContextLost()&&gl.getSyncParameter(REC.f,gl.SYNC_STATUS)!==gl.SIGNALED&&t-REC.t<400)return false;gl.deleteSync(REC.f);REC.f=null;REC.gpu+=(Math.min(120,t-REC.t)-REC.gpu)*.2;REC.dopo=REC.t+REC.gpu*REC.occ;
+  if(++REC.n>12){REC.n=0;const la=RA.lat||30,mx=prMax();if(RA.manda&&(la>65||REC.gpu>30)){REC.occ=Math.min(3,REC.occ+.4);QD.pr=Math.max(.6,(QD.pr||mx)*.85)}else if(la<45&&REC.gpu<20){if(REC.occ>1.3)REC.occ=Math.max(1.3,REC.occ-.2);else QD.pr=Math.min(mx,(QD.pr||mx)*1.06)}}}return t>=REC.dopo-2};
+REC.segna=t=>{const gl=G3.r.getContext();REC.t=t;if(gl.fenceSync){REC.f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}};
 function dipingi(fermo){
-  QD.in_=0;if(VR.on||SPOT.on||G3.morto)return;const b=G3.dove;if(!b||!b.clientWidth||!b.contains(G3.r.domElement))return;const t=performance.now(),dt=t-QD.t,mx=prMax();QD.t=t;
-  if(!QD.pr||QD.pr>mx)QD.pr=mx;if(!fermo&&dt<600){QD.m+=(dt-QD.m)*.12;if(++QD.n>14){if(QD.m>25&&QD.pr>.6){QD.pr=Math.max(.6,QD.pr*.8);QD.n=0;QD.m=18}else if(QD.m<15&&QD.pr<mx&&QD.n>90){QD.pr=Math.min(mx,QD.pr*1.15);QD.n=0}}}
+  QD.in_=0;if(VR.on||SPOT.on||G3.morto)return;const b=G3.dove;if(!b||!b.clientWidth||!b.contains(G3.r.domElement))return;const t=performance.now(),inRA=typeof RA!=='undefined'&&RA.on;if(inRA&&!fermo&&!REC.libero(t))return G3.ridisegna();const dt=t-QD.t,mx=prMax();QD.t=t;
+  if(!QD.pr||QD.pr>mx)QD.pr=mx;if(!fermo&&!inRA&&dt<600){QD.m+=(dt-QD.m)*.12;if(++QD.n>14){if(QD.m>25&&QD.pr>.6){QD.pr=Math.max(.6,QD.pr*.8);QD.n=0;QD.m=18}else if(QD.m<15&&QD.pr<mx&&QD.n>90){QD.pr=Math.min(mx,QD.pr*1.15);QD.n=0}}}
   const ks=[G3.rx,G3.ry,G3.rz,G3.zoom,G3.perno?.x,G3.perno?.y,G3.perno?.z,G3.pos?.x,G3.pos?.y,G3.sca,G3.osc,G3.viv?.uuid].join();G3.off2=!fermo&&G3.omb===QD.omb&&(ks===QD.ks||dt<140&&t-QD.o<95); // l'ombra resta valida solo se nessun'altra anteprima l'ha ridisegnata
   if(!G3.off2){QD.o=t;QD.ks=ks}const ra=typeof RA!=='undefined'&&RA.on;
-  try{conLuce(()=>G3.disegna(b.clientWidth,b.clientHeight,fermo&&!ra?mx:QD.pr))}finally{G3.off2=false;QD.omb=G3.omb}
+  try{conLuce(()=>G3.disegna(b.clientWidth,b.clientHeight,fermo&&!ra?mx:QD.pr))}finally{G3.off2=false;QD.omb=G3.omb;if(inRA&&!fermo)REC.segna(t)}
   clearTimeout(QD.fin);if(QD.pr<=.62&&QD.m>30)MAG.lite=true;if(MAG.attivo||RA.on&&!document.hidden)return G3.ridisegna();if(!fermo)QD.fin=setTimeout(()=>dipingi(true),160);
 }
 let qmic=0;G3.subito=()=>{if(!qmic){qmic=1;queueMicrotask(()=>{qmic=0;dipingi(false)})}}; // dopo una miniatura: rimette la scena prima che lo schermo si aggiorni
