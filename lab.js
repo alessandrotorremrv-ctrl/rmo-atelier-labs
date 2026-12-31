@@ -6,7 +6,7 @@ let lTween=0,lGiro=0,lSpinta=0;
 function conLuce(f){ // la luce scelta vale solo per la scena viva, mai per miniature e documenti
   const o=typeof RA!=='undefined'&&RA.on,c=LUCI[U.luce||'studio'],L=G3.luce,s=[G3.r.toneMappingExposure,L.color.getHex(),L.intensity,G3.luce2.intensity];
   if(vista==='studio'){G3.r.toneMappingExposure=c[1]*(o?RA.lume:1);L.color.setHex(c[2]);L.intensity=c[3];G3.luce2.intensity=c[4]}
-  if(o){const b=G3.dove,w=b.clientWidth,h=b.clientHeight;G3.cam.setViewOffset(w,h,0,h*.115,w,h);G3.off=true} // in Re.Aum. il prodotto sta sopra i comandi
+  if(o){const b=G3.dove,w=b.clientWidth,h=b.clientHeight;G3.cam.setViewOffset(w,h,0,h*(ALATO()?-.03:.115),w,h);G3.off=true} // in Re.Aum. il prodotto sta sopra i comandi
   MAG.prima();try{f()}finally{MAG.dopo();G3.off=false;G3.r.toneMappingExposure=s[0];L.color.setHex(s[1]);L.intensity=s[2];G3.luce2.intensity=s[3]}
 }
 const pernoV=()=>G3.perno||(G3.perno=new THREE.Vector3());
@@ -24,7 +24,7 @@ function fuoco(x,y){                       // avvicina il dettaglio toccato; di 
   if(G3.zoom>2.4)return centra();const h=colpo(x,y);if(!h)return centra();
   const p=G3.viv.worldToLocal(h.point.clone());porta({p,zoom:3});
 }
-const centra=()=>porta({p:new THREE.Vector3(),rz:0,zoom:typeof RA!=='undefined'&&RA.on?.6:.84});
+const centra=()=>typeof RA!=='undefined'&&RA.on&&RA.quadra?RA.quadra(520):porta({p:new THREE.Vector3(),rz:0,zoom:typeof RA!=='undefined'&&RA.on?.6:.84});
 function lampeggia(z){
   const M=[];G3.viv?.traverse(o=>{if(o.isMesh&&o.userData.z===z&&o.material.emissive){const v=o.material;if(v.userData.estU)return;const n=v.clone();n.emissive=new THREE.Color('#d0aa62');n.emissiveIntensity=.32;o.material=n;o.userData.vero=v;M.push([o,v,n])}});if(!M.length)return;
   G3.ridisegna();setTimeout(()=>{for(const[o,v,n]of M){if(o.material===n){o.material=v;delete o.userData.vero}n.dispose()}G3.ridisegna()},420);
