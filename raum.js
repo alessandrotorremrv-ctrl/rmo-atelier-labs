@@ -68,17 +68,17 @@ RA.leggi=(L,T)=>{
     const F=m.f_=m.f_||{},P=m.P=P0.map((q,j)=>[euro(F,'x'+j,q[0],dt,2.2,.03),euro(F,'y'+j,q[1],dt,2.2,.03)]);RA.anticipa(m,P,pas,dt);m.t=ora;
     const D_=(i,j)=>Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]),mis=Math.max(D_(0,9),D_(5,17)*1.35,1);m.r=D_(4,8)/mis;const Q=p.map((q,j)=>[P[j][0],P[j][1],(q.z||0)*w]);m.pz=posaMano(Q);const po=polsoMano(Q);if(m.pol){const f=m.pol.n[0]*po.n[0]+m.pol.n[1]*po.n[1]+m.pol.n[2]*po.n[2]<0?-1:1;m.pol={roll:m.pol.roll+angolo(po.roll-m.pol.roll)*.5,n:m.pol.n.map((x,j)=>x+(f*po.n[j]-x)*.35)}}else m.pol=po.n[2]<0?{roll:po.roll,n:po.n.map(x=>-x)}:po;m.ms=m.ms?m.ms+(m.pz.mis-m.ms)*.3:m.pz.mis;
     if(PEN.mano(m,RA.pn?.[i],q=>[ox+(RA.spec?1-q[0]:q[0])*w,oy+q[1]*h],ora,b))return;
-    if(!m.giu)m.mn=null;const LB=RA.libero||provando(),bt=ora<RA.bat.fino||ora<RA.schF||m.vs>6||RA.bat.vel>2.6&&ora-(RA.bat.h[RA.bat.h.length-1]?.[0]||0)<200,chiu=LB&&!bt&&RA.chiude(m),presa=!LB?false:m.giu&&m.tipo==='presa'?RA.tieneChiusa(m):chiu||!bt&&m.pz.max<1.2&&m.pz.pol<.62,pizz=m.giu?m.r<.44:!bt&&m.r<.28&&(LB?m.pz.indice>.45&&m.pz.dita!=='00100':m.pz.indice>.18);
+    if(!m.giu)m.mn=null;const LB=RA.libero||provando(),bt=ora<RA.bat.fino||ora<RA.schF||m.vs>6||RA.bat.vel>2.6&&ora-(RA.bat.h[RA.bat.h.length-1]?.[0]||0)<200,chiu=LB&&!bt&&RA.chiude(m),presa=!LB?false:m.giu&&m.tipo==='presa'?RA.tieneChiusa(m):chiu||!bt&&m.pz.max<1.2&&m.pz.pol<.62,pizz=m.giu?m.r<(m.av&&Math.hypot(...m.av)>220?.85:.6):!bt&&m.r<.28&&(LB?m.pz.indice>.45&&m.pz.dita!=='00100':m.pz.indice>.18);
     if(LB&&m.giu&&m.tipo==='pizzico'&&presa&&ora-m.t0<380&&(m.modo==='scena'||m.modo==='prova')){m.tipo='presa';if(m.modo==='prova')accendi('pugno');m.rs=1} // la mano si sta chiudendo del tutto
     const vuole=m.giu?(m.tipo==='presa'?presa:pizz):presa||pizz,tipo=m.giu?m.tipo:presa?'presa':'pizzico';if(tipo==='presa'){m.x=m.P[9][0];m.y=m.P[9][1]}else{m.x=(m.P[4][0]+m.P[8][0])/2;m.y=(m.P[4][1]+m.P[8][1])/2}if(m.giu&&(m.modo==='scena'||m.modo==='due')&&m.av){const s=Math.hypot(...m.av),k=clamp((s-80)/240,0,1)*clamp((RA.passo||34)*.8,14,40)/1000;m.x+=m.av[0]*k;m.y+=m.av[1]*k}if(m.rs){m.rs=0;m.lx=m.x;m.ly=m.y;m.b=null;if(m.modo==='scena'&&!m.tiene)RA.afferra(m,b)}
-    m.n=vuole===m.giu?0:m.n+1;if(m.n>1||m.n&&(pas>45||tipo==='pizzico'&&(vuole?m.r<.2:m.r>.75))){m.n=0;m.giu=vuole;m.tipo=tipo;m.lampo=vuole?ora:0;vuole?RA.stringe(m,b,ora):RA.lascia(m,ora)}else if(m.giu)RA.muove(m,b,ora);else m.el=RA.sotto(m.x+b.left,m.y+b.top)});
+    m.n=vuole===m.giu?0:m.n+1;if(tipo==='pizzico'&&!vuole?m.n>2||m.n>1&&m.r>.95:m.n>1||m.n&&(pas>45||tipo==='pizzico'&&m.r<.2)){m.n=0;m.giu=vuole;m.tipo=tipo;m.lampo=vuole?ora:0;vuole?RA.stringe(m,b,ora):RA.lascia(m,ora)}else if(m.giu)RA.muove(m,b,ora);else m.el=RA.sotto(m.x+b.left,m.y+b.top)});
   if(PEN.on&&!PEN.dir)PEN.fine(ora,b);const Mv=Object.values(RA.mani).filter(m=>m.t===ora&&!m.penna);RA.contatti(Mv,b,ora);RA.pose(ora,b);
 };
 RA.sotto=(x,y)=>{let e=document.elementFromPoint(x,y)?.closest('button,input[type=range]');if(e&&$('#tav').contains(e))return e.disabled?null:e;let m=30,r=null;for(const q of document.querySelectorAll('#dock button,#dock input,#ratop button')){const c=q.getBoundingClientRect(),d=Math.hypot(Math.max(c.left-x,0,x-c.right),Math.max(c.top-y,0,y-c.bottom));if(d<m&&c.width){m=d;r=q}}return r};
 RA.stringe=(m,b,t)=>{
-  const x=m.x+b.left,y=m.y+b.top,pr=m.tipo==='presa',e=pr?null:RA.sotto(x,y),z=!pr&&document.elementFromPoint(x,y)?.closest('#dock');cancelAnimationFrame(lTween);cancelAnimationFrame(lSpinta);lMoto=false;RA.guarda=G3.zoom>1.5;
+  const x=m.x+b.left,y=m.y+b.top,pr=m.tipo==='presa',U_=RA.uf,rip=U_&&t-U_.t<420&&Math.hypot(m.x-U_.x,m.y-U_.y)<200,e=pr||rip?null:RA.sotto(x,y),z=!pr&&!rip&&document.elementFromPoint(x,y)?.closest('#dock');cancelAnimationFrame(lTween);cancelAnimationFrame(lSpinta);lMoto=false;RA.guarda=G3.zoom>1.5;
   Object.assign(m,{x0:m.x,y0:m.y,lx:m.x,ly:m.y,t0:t,mv:0,el:e,b:null,asse:'',h:[],sc:$('#dockr')?.scrollLeft||0});cancelAnimationFrame(RA.rv);
-  if(!e&&!provando()&&(BOR.e()||GIO.e())&&BOR.afferra(x,y,m.tipo==='presa'?50:70)){m.modo='punto';RA.eco(BOR.tr.q.l);return}
+  if(!e&&!rip&&RA.tab==='for'&&!provando()&&(BOR.e()||GIO.e())&&BOR.afferra(x,y,46)){m.modo='punto';RA.eco(BOR.tr.q.l);return}
   if(provando()&&!e){m.modo='prova';const n=Object.values(RA.mani).filter(q=>q.giu).length;accendi(n>1?'pizzico2':pr?'pugno':'pizzico');return}
   m.modo=e?(e.type==='range'?'corsa':'tasto'):z?'dock':'scena';if(m.modo==='corsa')RA.corsa(e,x);m.tiene=false;if(m.modo==='scena'){m.car=null;m.palma=false;const dt_=!pr&&DET.sotto(x,y);if(dt_&&DET.prendi_(dt_)){m.modo='det';suono('prendi');return}if(RA.libero&&!(RA.tab==='for'&&RA.par&&!pr))RA.afferra(m,b);if(m.tiene){suono('prendi');MAG.scoppio(posV().clone(),12,.3)}}
   if(e?.classList.contains('rs'))m.sw={set:e.dataset.set,v:e.dataset.v,h:e.querySelector('i').outerHTML};else m.sw=null;
@@ -106,13 +106,13 @@ RA.muove=(m,b,t)=>{
     if(m.mv>55)RA.passo_('presa');const o=m.pol,n=o.n,yaw=Math.atan2(n[0],n[2]),pit=Math.atan2(-n[1],Math.hypot(n[0],n[2]));
     if(m.b){const l=x=>clamp(Math.abs(x)<.006?0:x,-.22,.22),app=1-(m.leva||0)*.75;RA.spingi({x:dx,y:dy,rz:-l(angolo(o.roll-m.b.r))*app,ry:l(angolo(yaw-m.b.y))*1.25,rx:l(pit-m.b.p)*app})}
     m.b={r:o.roll,y:yaw,p:pit,s:m.ms};return}
-  if(m.mv<14)return;
+  if(m.mv<(RA.uf&&m.t0-RA.uf.t<420?0:14))return;
   if(forma&&m.asse!=='no'){if(!m.asse){const o=Math.abs(m.x-m.x0)>Math.abs(m.y-m.y0),A_=RA.assi();m.asse=o?'o':'v';m.par=o?A_.o:A_.v;m.seg=o?(m.x0>=b.width/2?1:-1):(m.y0>=b.height*.36?1:-1);m.v0=RA.scegliAsse(m.par)}
     RA.valore(m.par,clamp(m.v0+m.seg*(m.asse==='o'?m.x-m.x0:m.y-m.y0)/(b.height*.42),0,1));return}
   if(!m.gv){m.gv=1;return}RA.gr=(RA.gr||0)+Math.abs(dx);if(RA.gr>120){RA.gr=0;RA.passo_('gira')}RA.spingi(RA.libero?{ry:dx*.011,rx:dy*.009}:{ry:dx*.0095,rx:dy*.0075})};
 RA.zonaSotto=(x,y)=>{const h=colpo(x,y);if(!h)return'';if(gio_())return'si';const z=h.object.userData.z;return ZONE(doc())[z]?z:U.zona};
 RA.lascia=(m,t)=>{
-  m.gv=0;if(m.modo==='punto'){m.modo='';BOR.molla();return}if(m.modo==='det'){m.modo='';DET.posa();return}m.pt=t;const breve=t-m.t0<650&&m.mv<22,o=m.modo,b=$('#man').getBoundingClientRect();m.modo='';
+  m.gv=0;if(m.modo==='scena'&&m.mv>14)RA.uf={t,x:m.x,y:m.y};if(m.modo==='punto'){m.modo='';BOR.molla();return}if(m.modo==='det'){m.modo='';DET.posa();return}m.pt=t;const breve=t-m.t0<650&&m.mv<22,o=m.modo,b=$('#man').getBoundingClientRect();m.modo='';
   if(o==='prova'){if(breve&&m.tipo==='pizzico'&&!Object.values(RA.mani).some(q=>q.giu)){accendi(t-(RA.tap||0)<700?'doppio':'veloce');RA.tap=t}return}
   if(o==='due'){const f=RA.st?.asse;RA.resta();if(f){clearTimeout(raT);fatto()}return}
   if(o==='scena')suono('lascia');if((o==='tasto'||o==='dock')&&m.mv>16){RA.molla(m,t);return}
@@ -122,7 +122,7 @@ RA.lascia=(m,t)=>{
   if(o!=='scena')return;if(m.tiene&&!(breve&&m.tipo==='pizzico')){RA.libera(m);return}if(m.tiene)RA.libera();
   if(breve){const e={clientX:m.x0+b.left,clientY:m.y0+b.top};RA.onda(m.x0,m.y0);if(t-(RA.tap||0)<700){RA.tap=0;fuoco(e.clientX,e.clientY)}else{RA.tap=t;tocca(e)}return}
   if(!RA.libero)return;const h=m.h[0],dt=t-h[0];if(dt>30)lancia(clamp((m.x-h[1])/dt,-2,2)*.6,clamp((m.y-h[2])/dt,-2,2)*.3,520)}; // lasciato in corsa, continua a girare
-RA.persa=k=>{const m=RA.mani[k];delete RA.mani[k];if(m.penna){m.penna=null;PEN.pm=null}if(m.car)RA.stacca(m);if(m.palma){m.palma=false;m.h=m.hp;RA.libera(m)}if(m.modo==='punto'){m.modo='';BOR.molla()}if(m.modo==='det'){m.modo='';DET.posa();return}if(m.V){m.via=performance.now();RA.addio.push(m)}if(!m.giu)return;if(m.modo==='due'){const f=RA.st?.asse;RA.resta();if(f)fatto()}else if(['porta','tasto','dock'].includes(m.modo)&&m.mv>16)RA.lascia(m,performance.now());else if(m.modo==='scena'&&m.tiene)RA.libera(m);else if(m.modo==='corsa'||m.modo==='scena'&&m.asse&&m.asse!=='no')fatto()};
+RA.persa=k=>{const m=RA.mani[k];if(m.giu&&m.modo==='scena'&&m.mv>14)RA.uf={t:performance.now(),x:m.x,y:m.y};delete RA.mani[k];if(m.penna){m.penna=null;PEN.pm=null}if(m.car)RA.stacca(m);if(m.palma){m.palma=false;m.h=m.hp;RA.libera(m)}if(m.modo==='punto'){m.modo='';BOR.molla()}if(m.modo==='det'){m.modo='';DET.posa();return}if(m.V){m.via=performance.now();RA.addio.push(m)}if(!m.giu)return;if(m.modo==='due'){const f=RA.st?.asse;RA.resta();if(f)fatto()}else if(['porta','tasto','dock'].includes(m.modo)&&m.mv>16)RA.lascia(m,performance.now());else if(m.modo==='scena'&&m.tiene)RA.libera(m);else if(m.modo==='corsa'||m.modo==='scena'&&m.asse&&m.asse!=='no')fatto()};
 // ---- la mano di luce: contorno sottile che sfuma verso il polso, polpastrelli luminosi, filo tra pollice e indice ----
 const DITA=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]],LARG=[[.27,.25,.21],[.21,.19,.165],[.215,.195,.17],[.205,.185,.16],[.18,.16,.14]];
 function guantoLuce(g,V,s,m){g.lineCap=g.lineJoin='round';g.beginPath();[0,1,5,9,13,17].forEach((i,j)=>g[j?'lineTo':'moveTo'](...V[i]));g.closePath();g.lineWidth=Math.max(1,s*.23-m);g.stroke();g.fill();DITA.forEach((d,k)=>{for(let i=0;i<3;i++){g.lineWidth=Math.max(1,s*LARG[k][i]-m);g.beginPath();g.moveTo(...V[d[i]]);g.lineTo(...V[d[i+1]]);g.stroke()}})}
