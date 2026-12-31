@@ -121,7 +121,7 @@ let rq=0;const ridisegna=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;disegna(
 function disegna(){
   if(vista==='scheda')return totali();if(!TABS[vista])return;const f=foto_();$('#gl').hidden=f;$('#foglio').hidden=!f;
   if(f){const d=doc();$('#foglio').style.setProperty('--r',d.spec.w/d.spec.h);disSvg();telaFoto();return}
-  if($('#bban')){const z=doc().spec.z,q=$('#bban');q.hidden=doc().spec.t==='borsa'||doc().tipo==='gioiello'||!!doc().spec.pezzi||!z&&doc().tipo!=='gioiello';q.innerHTML=z?'<b>Tavolo</b><span>Taglia e cuci</span>':'<b>Banco</b><span>Lavora da orafo</span>'}vivo3(doc().spec,BAN.on?$('#ban3'):$('#gl'),false,ultimo===vista+(doc().spec.t||doc().spec.base));ultimo=vista+(doc().spec.t||doc().spec.base);disSvg();
+  if($('#bban')){const z=doc().spec.z,q=$('#bban');q.hidden=!!doc().spec.pezzi||!z&&doc().tipo!=='gioiello';q.innerHTML=z?'<b>Tavolo</b><span>Taglia e cuci</span>':'<b>Banco</b><span>Lavora da orafo</span>'}vivo3(doc().spec,BAN.on?$('#ban3'):$('#gl'),false,ultimo===vista+(doc().spec.t||doc().spec.base));ultimo=vista+(doc().spec.t||doc().spec.base);disSvg();
 }
 const puntatori=new Map();
 const zmx=()=>vista==='studio'?ZMAX:5,gmx=()=>vista==='studio'?1.75:1.3;

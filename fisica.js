@@ -34,7 +34,7 @@ RA.fisica=dt=>{
 };
 // mano aperta: accarezza, ferma, sostiene, abbraccia. Restituisce vero se la mano sta già facendo qualcosa col prodotto
 RA.contatti=(M,b,ora)=>{
-  if(!RA.libero&&!provando()){for(const m of M){m.car=null;m.pr=null;m.palma=false;m.sopra=false}RA.toccato=false;if(M.length<2&&!RA.bat.h.length)return false;return RA.battito(M,ora)}
+  if(!RA.libero&&!provando()){for(const m of M){m.car=null;m.pr=null;m.palma=false;m.sopra=false}RA.toccato=false;if(!GS.avanzati&&!provando()||M.length<2&&!RA.bat.h.length)return false;return RA.battito(M,ora)}
   if(RA.battito(M,ora)){for(const m of M){m.car=null;m.palT=0}RA.abT=0;return true}
   if(RA.schiaffo(ora,ppm())){for(const m of M){m.car=null;m.palT=0;m.pr=null}RA.toccato=false;return true}
   const k=ppm(),s=G3.sca,Rp=Math.max(G3.L||0,(G3.R||1)*.5)*s*k,Hp=(G3.H||1)*s*k,[cx,cy]=RA.sullo(),ap=m=>!m.giu&&m.pz.media>1.5&&m.pn!=='indice'&&m.pz.dita!=='01000';let usato=false;RA.toccato=false;

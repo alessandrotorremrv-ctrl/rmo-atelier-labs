@@ -1,5 +1,5 @@
 // Re.Aum. preciso: il prodotto sta fermo finché non lo pizzichi. La mano si vede appena, e una riga dice sempre che cosa stai facendo.
-RA.libero=false;try{if(!localStorage.getItem('rmo.lib2')){localStorage.removeItem('rmo.lib');localStorage.setItem('rmo.lib2','1')}RA.libero=localStorage.getItem('rmo.lib')==='1'}catch(e){} // si riparte dal modo preciso
+RA.libero=false;try{if(!localStorage.getItem('rmo.lib2')){localStorage.removeItem('rmo.lib');localStorage.setItem('rmo.lib2','1')}RA.libero=false}catch(e){} // si riparte dal modo preciso
 // ---- filtro: fermo quando la mano è ferma, pronto quando si muove (One Euro) ----
 const euro=(f,k,v,dt,mc,be)=>{const q=f[k];if(!q){f[k]={x:v,d:0};return v}const d=(v-q.x)/dt;q.d+=(d-q.d)*(1-Math.exp(-6.283*4*dt));q.x+=(v-q.x)*(1-Math.exp(-6.283*(mc+be*Math.abs(q.d))*dt));return q.x};
 RA.abbina=(L,W,H_)=>{                       // ogni mano resta la stessa da un fotogramma all'altro: conta dove si trova, non se è destra o sinistra

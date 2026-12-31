@@ -19,12 +19,12 @@ const manopola=()=>{if(BOR.e()){const k=MAN_K[BOR.sel]||MAN_K.corpo,b=doc().spec
 for(const k of['vi','tre','elle','trepol','vi2'])delete GESTI[k];
 Object.assign(GESTI,{vi:['vi',1,0,'Due dita: tutti i comandi','Tienile ferme un attimo: si apre la ruota con salva, annulla, foto, interno'],tre:['tre',1,0,'Tre dita: sfoglia','Di lato cambia modello, su e giù cambia parte'],elle:['elle',1,0,'Manopola','Pollice e indice a L: ruota il polso e la misura cambia']});
 SCORC.length=0;SCORC.push('vi','tre','elle','quattro','su','giu','cornetta','corna','palmi','elle2');
-try{GS.avanzati=localStorage.getItem('rmo.ges')!=='0'}catch(e){GS.avanzati=true}
+try{GS.avanzati=localStorage.getItem('rmo.ges3')==='1'}catch(e){GS.avanzati=false}
 {const P0=RA.pose;RA.pose=(ora,b)=>{const M=Object.values(RA.mani).filter(m=>m.t===ora&&!m.penna);
-  if(RUO.m){GS.att=null;RUO.segui(ora);return}P0(ora,b);if(!GS.avanzati||provando()&&!M.length||M.length>1&&M.every(m=>m.giu))return;
+  if(RUO.m){GS.att=null;RUO.segui(ora);return}P0(ora,b);if(provando()&&!M.length||M.length>1)return;const pochi=!GS.avanzati&&!provando();
   for(const m of M){if(m.giu||m.modo)continue;if(m.gp!==m.pn){m.gp=m.pn;m.gt=ora;m.sf=null}const da=m.pn==='vi'?ora-(m.pt||ora):ora-m.gt,x=m.P[9][0],y=m.P[9][1],s=m.ms||90;
     if(m.pn==='vi'&&!m.usato){if(Math.hypot(x-m.px,y-m.py)>s*.35){m.px=x;m.py=y;m.pt=ora;continue}const p=(da-120)/430;if(p>.05)GS.att={M:[m],p:clamp(p,0,1),nome:'Comandi'};if(p>=1){if(provando()){accendi('vi');m.usato=true}else RUO.apri(m,ora);return}}
-    else if(m.pn==='tre'&&da>90){if(!m.sf)m.sf={h:[]};m.sf.h.push([ora,x,y]);while(ora-m.sf.h[0][0]>420)m.sf.h.shift();const[,a,c]=m.sf.h[0],dx=x-a,dy=y-c;if(ora-(m.sf.u||0)>520&&Math.max(Math.abs(dx),Math.abs(dy)*1.1)>s*.75){m.sf.u=ora;m.sf.h=[];suono('tic');if(provando()){accendi('tre');continue}Math.abs(dx)>=Math.abs(dy)?SFO.v(dx>0?1:-1):SFO.p(dy>0?1:-1)}}
+    else if(pochi)continue;else if(m.pn==='tre'&&da>90){if(!m.sf)m.sf={h:[]};m.sf.h.push([ora,x,y]);while(ora-m.sf.h[0][0]>420)m.sf.h.shift();const[,a,c]=m.sf.h[0],dx=x-a,dy=y-c;if(ora-(m.sf.u||0)>520&&Math.max(Math.abs(dx),Math.abs(dy)*1.1)>s*.75){m.sf.u=ora;m.sf.h=[];suono('tic');if(provando()){accendi('tre');continue}Math.abs(dx)>=Math.abs(dy)?SFO.v(dx>0?1:-1):SFO.p(dy>0?1:-1)}}
     else if(m.pn==='elle'&&da>260){if(provando()){accendi('elle');continue}if(!m.mp){const q=manopola();if(!q)continue;m.mp={q,a:m.pol.roll,v:q.v,s:0};RA.eco(q.n);continue}const k=m.mp,d=angolo(m.pol.roll-k.a);k.a=m.pol.roll;k.s+=d;if(Math.abs(k.s)>.09||k.su){k.su=1;const v=clamp(k.v+(k.s-Math.sign(k.s)*.09)/1.9,0,1),t=k.q.m(v);RA.eco(k.q.n+' '+t);GS.att={M:[m],p:v}}}
     if(m.mp&&m.pn!=='elle'){if(m.mp.su)fatto();m.mp=null}}}}
 {const P0=RA.persa;RA.persa=k=>{const m=RA.mani[k];if(m?.mp?.su){m.mp=null;fatto()}P0(k)}}
@@ -32,4 +32,4 @@ try{GS.avanzati=localStorage.getItem('rmo.ges')!=='0'}catch(e){GS.avanzati=true}
 {const D0=RA.dire;RA.dire=()=>{if(RUO.m)return['Comandi',RUO.k>=0?RUO.V[RUO.k][0]:'Scegli'];if(PEN.on){const p=PEN.p;return['Penna',!p?'Alza la penna davanti alla fotocamera':p.giu?({disegna:'Sto disegnando',modella:'Sto modellando'}[PEN.modo]||'Premo'):p.src?'Vedo la punta':'Seguo le dita']}return D0()}}
 RA.sugg=()=>{const e=$('#rasug');if(!e)return;const no=!RA.on||VR.on||RA.tar||provando()||RA.lz!=null||PEN.on||RUO.m||!GS.avanzati||document.body.classList.contains('carica');if(e.hidden!==!!no)e.hidden=!!no;if(no)return;const M=Object.values(RA.mani),ti=M.some(m=>m.giu&&m.tiene),L=!M.length?[['palmo_','Alza una mano']]:ti?[['polso','Ruota il polso'],['spingi','Avvicina o allontana'],['posa','Apri: lo posi']]:[['pugno','Prendilo'],['vi','Tutti i comandi'],['tre','Cambia modello'],['elle','Cambia misura']],k=L.map(x=>x[0]).join();if(k===RA.sk)return;RA.sk=k;e.innerHTML=L.map(([g,t])=>`<div>${icona(g==='palmo_'?'carezza':g,g==='palmo_')}<span>${t}</span></div>`).join('')};
 {const R0=RA.riga;RA.riga=()=>{R0();RA.sugg()}}
-Object.assign(AC_LAB,{raavanz(){GS.avanzati=!GS.avanzati;try{localStorage.setItem('rmo.ges',GS.avanzati?'1':'0')}catch(e){}RA.elenco(true)}});
+Object.assign(AC_LAB,{raavanz(){GS.avanzati=!GS.avanzati;try{localStorage.setItem('rmo.ges3',GS.avanzati?'1':'0')}catch(e){}RA.elenco(true)}});
