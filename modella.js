@@ -1,8 +1,8 @@
 // Modella: ogni centimetro del prodotto si può cambiare. Le modifiche stanno in spec.mod e valgono ovunque (immagini, look, video, schede).
 // mod = {sc:[l,a,p], sez:[{y,r,w,d,x,z,h,pa}], pun:[{p,r,d,g,sim}]}; tutte le posizioni sono quelle della forma di partenza
-const CMU={tote:12,tracolla:16.6,pochette:11.5,zaino:16,secchiello:12.6,bauletto:11.5,portafoglio:9.2,borsone:15,cartella:14,marsupio:11,cappello:10.4,baseball:10.4,berretto:10.4,pescatore:10.4,cerchietto:8,occhiali:6.9,orologio:3.4,cintura:9.2,guanti:9,sciarpa:14.8,foulard:14,cravatta:12,papillon:7,ombrello:18,portachiavi:4,collana:4.6,bracciale:2.5,tiara:6,anello:.9,orecchini:.9,ciondolo:1.2,spilla:3};
+const CMU={tote:12,tracolla:16.6,pochette:11.5,zaino:16,secchiello:12.6,bauletto:11.5,portafoglio:9.2,borsone:15,cartella:14,marsupio:11,cappello:10.4,baseball:10.4,berretto:10.4,pescatore:10.4,cerchietto:8,occhiali:6.9,orologio:3.4,cintura:9.2,guanti:9,sciarpa:14.8,foulard:14,cravatta:12,papillon:7,ombrello:18,portachiavi:4,collana:4.6,bracciale:2.5,tiara:6,anello:.9,orecchini:.9,ciondolo:1.2,spilla:3,gemelli:1.2};
 const cmU=sp=>sp.base?23.8:sp.t==='schizzo'?({cappello:10.4,ciondolo:1.2,orecchini:.9}[sp.v]||12):DALTO.includes(sp.t)?10.4:CMU[sp.t]||10;
-const coppia=sp=>!sp.base&&(DALTO.includes(sp.t)||['orecchini','guanti'].includes(sp.t)||sp.t==='schizzo'&&sp.v==='orecchini');
+const coppia=sp=>!sp.base&&(DALTO.includes(sp.t)||['orecchini','guanti','gemelli'].includes(sp.t)||sp.t==='schizzo'&&sp.v==='orecchini');
 const MOD={at:'tira',r:.16,sim:true,y:.5,pa:'corpo'};
 const vuotoM=m=>!m||!(m.sc&&m.sc.some(x=>Math.abs(x-1)>1e-4)||m.sez?.length||m.pun?.length||m.fx&&Object.values(m.fx).some(v=>Math.abs(v)>1e-3));
 const unitaM=(g,sp)=>{if(!coppia(sp))return[g];const f=g.children.filter(o=>o.name!=='segni'),c=f.length===1&&f[0].children.length===2?f[0].children:f;return c.slice(0,2)};
@@ -117,7 +117,7 @@ const AC_MOD={mat(v){MOD.at=v;pannello()},msim(){MOD.sim=!MOD.sim;pannello()},mp
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.my!=null){const C=MOD.pronto()?.C;MOD.y=C?.capo?1-t.value:+t.value;cancelAnimationFrame(MOD.ra);MOD.ra=requestAnimationFrame(()=>{MOD.anello();G3.ridisegna();MOD.leggi()})}else if(t.dataset.mz!=null){MOD.r=+t.value;const C=MOD.pronto()?.C;if(C)$('#mzona').textContent=cmT(MOD.raggio(C)*C.u*2)+' cm'}});
 document.addEventListener('change',e=>{const k=e.target.dataset?.m;if(k){MOD.scrivi(k,+e.target.value);clearTimeout(MOD.tm);MOD.tm=setTimeout(fatto,60)}});
 // righe per la scheda tecnica
-MOD.righe=sp=>{const m=sp.mod,De=[...EST.righe(sp),...DET.righe(sp),...FINO_.righe(sp),...INT.righe(sp),...BOR.righe(sp)];if(vuotoM(m)||sp.pezzi)return De;const g=crea3(sp,false);g.updateMatrixWorld(true);const C=g.userData.campo;if(!C)return[];const L=raccogliM(g,sp,C),e={C,L},R=[],pa=MOD.pa,q=k=>C.capo?(ya(C,C.max.y)-ya(C,k.y))*C.u:(ya(C,k.y)-ya(C,C.min.y))*C.u;
+MOD.righe=sp=>{const m=sp.mod,De=[...EST.righe(sp),...DET.righe(sp),...FINO_.righe(sp),...INT.righe(sp),...BOR.righe(sp),...GIO.righe(sp)];if(vuotoM(m)||sp.pezzi)return De;const g=crea3(sp,false);g.updateMatrixWorld(true);const C=g.userData.campo;if(!C)return[];const L=raccogliM(g,sp,C),e={C,L},R=[],pa=MOD.pa,q=k=>C.capo?(ya(C,C.max.y)-ya(C,k.y))*C.u:(ya(C,k.y)-ya(C,C.min.y))*C.u;
   // la fetta legge i punti di partenza: qui le superfici sono già modificate, quindi si cerca all'altezza finale
   for(const k of[...(m.sez||[])].sort((a,b)=>C.capo?b.y-a.y:a.y-b.y)){MOD.pa=k.pa||'corpo';const f=MOD.fetta({C,L},ya(C,k.y));const d=C.capo?`dall'alto`:'dal basso';if(f)R.push({n:`${MOD.pa==='maniche'?'Manica':'Su misura'} a ${cmT(q(k))} cm ${d}`,v:`largh. ${cmT(f.l*C.u)}, prof. ${cmT(f.p*C.u)}, giro ${cmT(f.g*C.u)} cm`})}MOD.pa=pa;
   if(m.pun?.length)R.push({n:'Ritocchi a mano',v:m.pun.length+(m.pun.length===1?' zona':' zone')+', vedi immagini'});return[...R.map(r=>({...r,mod:1})),...De]};

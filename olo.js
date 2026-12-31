@@ -31,7 +31,7 @@ OLO.mano=(g,m,ora,dt)=>{
   // scia
   if(!m.giu){m.sc_=m.sc_||[];m.sc_.push([ora,V[8],V[12],V[16]].map((x,i)=>i?[...x]:x));while(ora-m.sc_[0][0]>260)m.sc_.shift();for(let i=1;i<m.sc_.length;i++){const p=m.sc_[i-1],q=m.sc_[i],f=1-(ora-q[0])/260;for(const k of[1,2,3])if(Math.hypot(q[k][0]-p[k][0],q[k][1]-p[k][1])>4){g.strokeStyle=`rgba(${OLO.c},${f*.45*a})`;g.lineWidth=1+f*2.5;g.beginPath();g.moveTo(...p[k]);g.lineTo(...q[k]);g.stroke()}}}else m.sc_=null;
   if(m.lampo&&ora-m.lampo<520){const f=(ora-m.lampo)/520,e=1-(1-f)**3;g.save();g.translate(cx,cy);g.rotate(f*2);for(let i=0;i<6;i++)OLO.arco(g,s*(.4+.8*e),i*1.047,i*1.047+.6,k=>`rgba(${OLO.o},${k*(1-f)})`,2.5*(1-f)+.5,1);g.restore()}
-  g.restore();if(m.penna)PEN.disegna(g,m,ora);
+  g.restore();
   // etichetta dati, agganciata alla mano
   const nome=m.penna?'PENNA':m.palma?'SUL PALMO':m.modo==='due'?'DUE MANI':m.giu?m.modo==='tasto'||m.modo==='corsa'||m.modo==='dock'?'COMANDO':m.modo==='porta'?'TRASPORTO':m.tipo==='presa'?'PRESA':'PIZZICO':NOMI_OLO[m.pn]||'MANO';const W=g.canvas.width/(Math.min(1.5,devicePixelRatio||1)),de=cx<W/2?-1:1,bx=clamp(cx+de*s*1.35,70,W-70),by=cy-s*.55;
   const c2=k=>col(k*en);g.beginPath();g.moveTo(cx+de*s*.72,cy-s*.12);g.lineTo(bx-de*18,by);g.lineTo(bx+de*52,by);g.strokeStyle=c2(.6);g.lineWidth=1;g.stroke();g.fillStyle=c2(.95);g.fillRect(cx+de*s*.72-2,cy-s*.12-2,4,4);const tx=de<0?bx+14:bx-14,av=de<0?'right':'left';OLO.testo(g,nome,tx,by-13,c2,1,15,av);const gr=Math.round((m.pol?.roll||0)*57.3),pz=Math.round(clamp((m.ms||90)/(m.ms0||(m.ms0=m.ms||90))*100,10,400));OLO.testo(g,`${gr>0?'+':''}${gr}°   ${pz}%`,tx,by+14,c2,.8,13,av);

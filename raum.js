@@ -8,11 +8,11 @@ async function preparaMani(){               // RA.manda(video) -> una sola richi
   const F_={},base=new URL('.',document.baseURI).href;for(const k in MANI)F_[k]=await spacchetta(MANI[k]);
   try{await script(new URL('mani-modello-full.js',document.baseURI).href);F_['hand_landmark_full.tflite']=await spacchetta(MANIF);delete window.MANIF}catch(e){RA.leg=true}
   F_['hands_solution_simd_wasm_bin.wasm']=await intero(base+'mani.wasm');delete window.MANI;
-  const W_=()=>RA.leg?640:960,H_=v=>Math.round(W_()*v.videoHeight/v.videoWidth),risp=(m,l,pe)=>{RA.occ=false;RA.pn=pe;if(RA.on&&!VR.on)try{RA.leggi(m,l)}catch(e){RA.guasti=(RA.guasti||0)+1;if(RA.guasti<4)console.warn('Re.Aum.',e)}};
+  const W_=()=>RA.leg?640:960,H_=v=>Math.round(W_()*v.videoHeight/v.videoWidth),risp=(m,l,pe,pu,im)=>{RA.occ=false;RA.pn=pe;RA.pu=pu;if(im)PEN.imparata(im);if(RA.on&&!VR.on)try{RA.leggi(m,l)}catch(e){RA.guasti=(RA.guasti||0)+1;if(RA.guasti<4)console.warn('Re.Aum.',e)}};
   const ritaglio=async v=>{try{return await createImageBitmap(v,{resizeWidth:W_(),resizeHeight:H_(v)})}catch(e){const c=RA.cc||(RA.cc=tela(W_(),H_(v)));c.getContext('2d').drawImage(v,0,0,c.width,c.height);return createImageBitmap(c)}};
   try{                                       // processo separato: la pagina non si blocca mai
     const w=new Worker(base+'mani-worker.js');await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('tempo')),90000);w.onerror=e=>{clearTimeout(t);no(new Error(e.message||'worker'))};w.onmessage=e=>{clearTimeout(t);e.data.pronto?ok():no(new Error(e.data.errore))};w.postMessage({avvia:1,file:F_,base,cx:RA.leg?0:1})}).catch(e=>{w.terminate();throw e});
-    w.onmessage=e=>risp(e.data.mani,e.data.lati,e.data.penne);RA.modo='separato';RA.leggero=()=>{RA.leg=true;w.postMessage({cx:0})};RA.manda=async v=>{const b=await ritaglio(v);w.postMessage({img:b,t:performance.now()},[b])};return;
+    w.onmessage=e=>risp(e.data.mani,e.data.lati,e.data.penne,e.data.punta,e.data.impara);RA.punta=p=>w.postMessage({punta:p});RA.modo='separato';RA.leggero=()=>{RA.leg=true;w.postMessage({cx:0})};RA.manda=async v=>{const b=await ritaglio(v);w.postMessage({img:b,t:performance.now()},[b])};return;
   }catch(e){RA.modo='pagina'}
   if(!window.Hands)await script(base+'hands.js');
   const h=new Hands({locateFile:f=>F_[f]||base+f});h.setOptions({maxNumHands:2,modelComplexity:RA.leg?0:1,minDetectionConfidence:.6,minTrackingConfidence:.5});h.onResults(r=>risp(r.multiHandLandmarks||[],r.multiHandedness||[]));await h.initialize();
@@ -57,7 +57,7 @@ RA.assi=()=>{const P=RA.parametri(),c=r=>P.find(p=>r.test(p[1]))?.[0];return{o:c
 RA.scegliAsse=p=>{RA.par=p;RA.dock();return+leggi(p)||0};
 RA.leggi=(L,T)=>{
   if(RA.tar)return RA.taraLeggi(L,performance.now());const v=$('#vid'),b=$('#man').getBoundingClientRect(),pas=performance.now()-(RA.ul||0);RA.ul=performance.now();RA.passo=(RA.passo||40)+(Math.min(400,pas)-(RA.passo||40))*.15;const s=Math.max(b.width/v.videoWidth,b.height/v.videoHeight)||1,w=v.videoWidth*s,h=v.videoHeight*s,ox=(b.width-w)/2,oy=(b.height-h)/2,ora=performance.now(),dt=clamp(pas/1000,.008,.15);RA.peso();
-  const Ch=RA.abbina(L,v.videoWidth,v.videoHeight);L.slice(0,2).forEach((p,i)=>{const k=Ch[i];if(k==null)return;const P0=p.map(q=>[ox+(RA.spec?1-q.x:q.x)*w,oy+q.y*h]),m=RA.mani[k]||(RA.mani[k]={P:P0,n:0,giu:false,f_:{}});m.rx=p[9].x;m.ry=p[9].y;
+  if(PEN.on)PEN.occhio(q=>[ox+(RA.spec?1-q[0]:q[0])*w,oy+q[1]*h],ora);const Ch=RA.abbina(L,v.videoWidth,v.videoHeight);L.slice(0,2).forEach((p,i)=>{const k=Ch[i];if(k==null)return;const P0=p.map(q=>[ox+(RA.spec?1-q.x:q.x)*w,oy+q.y*h]),m=RA.mani[k]||(RA.mani[k]={P:P0,n:0,giu:false,f_:{}});m.rx=p[9].x;m.ry=p[9].y;
     const F=m.f_=m.f_||{},P=m.P=P0.map((q,j)=>[euro(F,'x'+j,q[0],dt,1.6,.014),euro(F,'y'+j,q[1],dt,1.6,.014)]);m.t=ora;
     const D_=(i,j)=>Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]),mis=Math.max(D_(0,9),D_(5,17)*1.35,1);m.r=D_(4,8)/mis;const Q=p.map((q,j)=>[P[j][0],P[j][1],(q.z||0)*w]);m.pz=posaMano(Q);const po=polsoMano(Q);if(m.pol){const f=m.pol.n[0]*po.n[0]+m.pol.n[1]*po.n[1]+m.pol.n[2]*po.n[2]<0?-1:1;m.pol={roll:m.pol.roll+angolo(po.roll-m.pol.roll)*.5,n:m.pol.n.map((x,j)=>x+(f*po.n[j]-x)*.35)}}else m.pol=po.n[2]<0?{roll:po.roll,n:po.n.map(x=>-x)}:po;m.ms=m.ms?m.ms+(m.pz.mis-m.ms)*.3:m.pz.mis;
     if(PEN.mano(m,RA.pn?.[i],q=>[ox+(RA.spec?1-q[0]:q[0])*w,oy+q[1]*h],ora,b))return;
@@ -65,13 +65,13 @@ RA.leggi=(L,T)=>{
     if(LB&&m.giu&&m.tipo==='pizzico'&&presa&&ora-m.t0<380&&(m.modo==='scena'||m.modo==='prova')){m.tipo='presa';if(m.modo==='prova')accendi('pugno');m.rs=1} // la mano si sta chiudendo del tutto
     const vuole=m.giu?(m.tipo==='presa'?presa:pizz):presa||pizz,tipo=m.giu?m.tipo:presa?'presa':'pizzico';if(tipo==='presa'){m.x=m.P[9][0];m.y=m.P[9][1]}else{m.x=(m.P[4][0]+m.P[8][0])/2;m.y=(m.P[4][1]+m.P[8][1])/2}if(m.rs){m.rs=0;m.lx=m.x;m.ly=m.y;m.b=null;if(m.modo==='scena'&&!m.tiene)RA.afferra(m,b)}
     m.n=vuole===m.giu?0:m.n+1;if(m.n>1||m.n&&pas>45){m.n=0;m.giu=vuole;m.tipo=tipo;m.lampo=vuole?ora:0;vuole?RA.stringe(m,b,ora):RA.lascia(m,ora)}else if(m.giu)RA.muove(m,b,ora);else m.el=RA.sotto(m.x+b.left,m.y+b.top)});
-  const Mv=Object.values(RA.mani).filter(m=>m.t===ora&&!m.penna);RA.contatti(Mv,b,ora);RA.pose(ora,b);
+  if(PEN.on)PEN.fine(ora,b);const Mv=Object.values(RA.mani).filter(m=>m.t===ora&&!m.penna);RA.contatti(Mv,b,ora);RA.pose(ora,b);
 };
 RA.sotto=(x,y)=>{let e=document.elementFromPoint(x,y)?.closest('button,input[type=range]');if(e&&$('#tav').contains(e))return e.disabled?null:e;let m=30,r=null;for(const q of document.querySelectorAll('#dock button,#dock input,#ratop button')){const c=q.getBoundingClientRect(),d=Math.hypot(Math.max(c.left-x,0,x-c.right),Math.max(c.top-y,0,y-c.bottom));if(d<m&&c.width){m=d;r=q}}return r};
 RA.stringe=(m,b,t)=>{
   const x=m.x+b.left,y=m.y+b.top,pr=m.tipo==='presa',e=pr?null:RA.sotto(x,y),z=!pr&&document.elementFromPoint(x,y)?.closest('#dock');cancelAnimationFrame(lTween);cancelAnimationFrame(lSpinta);lMoto=false;RA.guarda=G3.zoom>1.5;
   Object.assign(m,{x0:m.x,y0:m.y,lx:m.x,ly:m.y,t0:t,mv:0,el:e,b:null,asse:'',h:[],sc:$('#dockr')?.scrollLeft||0});cancelAnimationFrame(RA.rv);
-  if(!e&&!provando()&&BOR.e()&&BOR.afferra(x,y,m.tipo==='presa'?50:70)){m.modo='punto';RA.eco(BOR.tr.q.l);return}
+  if(!e&&!provando()&&(BOR.e()||GIO.e())&&BOR.afferra(x,y,m.tipo==='presa'?50:70)){m.modo='punto';RA.eco(BOR.tr.q.l);return}
   if(provando()&&!e){m.modo='prova';const n=Object.values(RA.mani).filter(q=>q.giu).length;accendi(n>1?'pizzico2':pr?'pugno':'pizzico');return}
   m.modo=e?(e.type==='range'?'corsa':'tasto'):z?'dock':'scena';if(m.modo==='corsa')RA.corsa(e,x);m.tiene=false;if(m.modo==='scena'){m.car=null;m.palma=false;const dt_=!pr&&DET.sotto(x,y);if(dt_&&DET.prendi_(dt_)){m.modo='det';suono('prendi');return}if(RA.libero&&!(RA.tab==='for'&&RA.par&&!pr))RA.afferra(m,b);if(m.tiene){suono('prendi');MAG.scoppio(posV().clone(),12,.3)}}
   if(e?.classList.contains('rs'))m.sw={set:e.dataset.set,v:e.dataset.v,h:e.querySelector('i').outerHTML};else m.sw=null;
@@ -115,7 +115,7 @@ RA.lascia=(m,t)=>{
   if(o!=='scena')return;if(m.tiene&&!(breve&&m.tipo==='pizzico')){RA.libera(m);return}if(m.tiene)RA.libera();
   if(breve){const e={clientX:m.x0+b.left,clientY:m.y0+b.top};RA.onda(m.x0,m.y0);if(t-(RA.tap||0)<700){RA.tap=0;fuoco(e.clientX,e.clientY)}else{RA.tap=t;tocca(e)}return}
   if(!RA.libero)return;const h=m.h[0],dt=t-h[0];if(dt>30)lancia(clamp((m.x-h[1])/dt,-2,2)*.6,clamp((m.y-h[2])/dt,-2,2)*.3,520)}; // lasciato in corsa, continua a girare
-RA.persa=k=>{const m=RA.mani[k];delete RA.mani[k];if(m.penna)PEN.persa(m);if(m.car)RA.stacca(m);if(m.palma){m.palma=false;m.h=m.hp;RA.libera(m)}if(m.modo==='punto'){m.modo='';BOR.molla()}if(m.modo==='det'){m.modo='';DET.posa();return}if(m.V){m.via=performance.now();RA.addio.push(m)}if(!m.giu)return;if(m.modo==='due'){const f=RA.st?.asse;RA.resta();if(f)fatto()}else if(['porta','tasto','dock'].includes(m.modo)&&m.mv>16)RA.lascia(m,performance.now());else if(m.modo==='scena'&&m.tiene)RA.libera(m);else if(m.modo==='corsa'||m.modo==='scena'&&m.asse&&m.asse!=='no')fatto()};
+RA.persa=k=>{const m=RA.mani[k];delete RA.mani[k];if(m.penna){m.penna=null;PEN.pm=null}if(m.car)RA.stacca(m);if(m.palma){m.palma=false;m.h=m.hp;RA.libera(m)}if(m.modo==='punto'){m.modo='';BOR.molla()}if(m.modo==='det'){m.modo='';DET.posa();return}if(m.V){m.via=performance.now();RA.addio.push(m)}if(!m.giu)return;if(m.modo==='due'){const f=RA.st?.asse;RA.resta();if(f)fatto()}else if(['porta','tasto','dock'].includes(m.modo)&&m.mv>16)RA.lascia(m,performance.now());else if(m.modo==='scena'&&m.tiene)RA.libera(m);else if(m.modo==='corsa'||m.modo==='scena'&&m.asse&&m.asse!=='no')fatto()};
 // ---- la mano di luce: contorno sottile che sfuma verso il polso, polpastrelli luminosi, filo tra pollice e indice ----
 const DITA=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]],LARG=[[.27,.25,.21],[.21,.19,.165],[.215,.195,.17],[.205,.185,.16],[.18,.16,.14]];
 function guantoLuce(g,V,s,m){g.lineCap=g.lineJoin='round';g.beginPath();[0,1,5,9,13,17].forEach((i,j)=>g[j?'lineTo':'moveTo'](...V[i]));g.closePath();g.lineWidth=Math.max(1,s*.23-m);g.stroke();g.fill();DITA.forEach((d,k)=>{for(let i=0;i<3;i++){g.lineWidth=Math.max(1,s*LARG[k][i]-m);g.beginPath();g.moveTo(...V[d[i]]);g.lineTo(...V[d[i+1]]);g.stroke()}})}
