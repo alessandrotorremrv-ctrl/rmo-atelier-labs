@@ -76,7 +76,7 @@ RA.pose=(ora,b)=>{
     if(m.pn==='quattro'){if(ora-m.pt<420)continue;if(provando()){accendi(id);continue}if(!m.reg){m.reg={x,y};cancelAnimationFrame(lTween);RA.eco('Zoom: alza o abbassa')}
       RA.spingi({z:(m.reg.y-y)/(b.height*.22)});m.reg.x=x;m.reg.y=y;GS.att={M:[m],p:1};continue}
     if(m.pn==='indice'){const[u,w]=m.P[8],e=RA.sotto(u+b.left,w+b.top);m.el=e;if(!e&&!provando()&&!gio_()&&ora-(m.tz||0)>170){m.tz=ora;const h=colpo(u+b.left,w+b.top),z=h?.object.userData.z||'';if(z!==m.zo){m.zo=z;if(ZONE(doc())[z])lampeggia(z)}}if(!m.ind||m.ind.e!==e||!e&&Math.hypot(u-m.ind.x,w-m.ind.y)>28){m.ind={e,x:u,y:w,t:ora};continue}
-      if(!RA.libero&&!provando())continue;if(m.ind.f){if(e?.type==='range'&&!provando())RA.corsa(e,u+b.left);continue}const p=(ora-m.ind.t)/650;if(p>.15)GS.att={M:[m],p,ind:true};if(p>=1){m.ind.f=true;if(provando()&&!e)accendi('indice');else if(e){if(e.type==='range')RA.corsa(e,u+b.left);else e.click()}else tocca({clientX:u+b.left,clientY:w+b.top})}continue}
+      if(m.ind.f){if(e?.type==='range'&&!provando())RA.corsa(e,u+b.left);continue}const p=(ora-m.ind.t)/650;if(p>.15)GS.att={M:[m],p,ind:true};if(p>=1){m.ind.f=true;if(provando()&&!e)accendi('indice');else if(e){if(e.type==='range')RA.corsa(e,u+b.left);else e.click()}else tocca({clientX:u+b.left,clientY:w+b.top})}continue}
     if(Math.hypot(x-m.px,y-m.py)>90){m.px=x;m.py=y;m.pt=ora}
     tieni(id,g,[m],m.pt,ora)}
 };
