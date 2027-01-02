@@ -1,0 +1,1 @@
+addEventListener('resize',dim);pannello();dim();const via=()=>{for(const k in TEX)if(/^st,/.test(k)){TEX[k].dispose();delete TEX[k]}for(const k in MINI)delete MINI[k];costruisci();pannello()};document.fonts.load('40px Italiana').then(via,via);
